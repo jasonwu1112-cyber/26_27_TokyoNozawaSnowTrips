@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>東京＆野澤溫泉 10 天 9 夜跨年滑雪之旅</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all';document.dispatchEvent(new Event('travel-map-ready'))" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" media="print" onload="this.media='all'" />
 <style>
   :root{
     color-scheme:dark;
@@ -62,7 +60,7 @@
   .disclaimer-box{font-size:.78rem;color:var(--text-dim);background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:.8rem .9rem;}
   #map-section.card{padding:.8rem;}
   #map{width:100%;height:calc(100vh - 245px);min-height:390px;border-radius:14px;border:1px solid var(--border);}
-  #map.map-unavailable{height:auto;min-height:180px;display:grid;place-items:center;padding:1.5rem;text-align:center;background:var(--bg-card);color:var(--text-dim);}
+  #map.map-unavailable{display:grid;place-items:center;padding:1.5rem;text-align:center;background:var(--bg-card);color:var(--text-dim);}
   .map-tile-warning{position:absolute;z-index:800;left:.7rem;right:.7rem;top:.7rem;margin:0;padding:.7rem;border-radius:8px;background:var(--bg-card-solid);color:var(--text);box-shadow:0 2px 12px rgba(0,0,0,.25);font-size:.8rem;}
   .map-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;}
   .map-head-actions{display:flex;align-items:center;gap:.5rem;margin-left:auto;}
@@ -219,6 +217,29 @@
   .action-row .app-action{flex:1;}
   .app-action.primary{background:var(--accent);color:#062033;border-color:transparent;}
   .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0;}
+  .home-travel{display:grid;gap:1rem;margin:1rem 0;}
+  .travel-countdown,.flight-card{padding:1rem;border:1px solid var(--border);border-radius:1.15rem;}
+  .travel-countdown{background:var(--bg-card-solid);}
+  .travel-card-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.35rem .7rem;}
+  .travel-countdown h2,.home-flights h2{margin:0;font-size:1rem;color:var(--accent);}
+  .trip-length{padding:.2rem .6rem;border:1px solid var(--border);border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap;}
+  .countdown-message{margin:.35rem 0;font-size:clamp(1.25rem,3vw,1.8rem);font-weight:800;line-height:1.2;}
+  .countdown-message strong{font-size:1.65em;color:var(--accent);font-variant-numeric:tabular-nums;}
+  .travel-caption,.flight-times{margin:0;color:var(--text-dim);font-size:.82rem;}
+  .flight-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;margin-top:.55rem;}
+  .flight-card{background:rgba(45,212,191,.09);}
+  .flight-card.return{background:rgba(251,146,60,.11);}
+  .flight-card h3,.flight-route{margin:0;font-size:1rem;}
+  .flight-card h3{color:#5eead4;}
+  .flight-card.return h3{color:#fdba74;}
+  .flight-date{font-size:.86rem;font-weight:700;}
+  .flight-route{margin:.45rem 0 .25rem;font-weight:750;}
+  .flight-times span{display:inline-block;}
+  html[data-theme="light"] .flight-card{background:#e0f0ec;}
+  html[data-theme="light"] .flight-card.return{background:#fceddc;}
+  html[data-theme="light"] .flight-card h3{color:#175e57;}
+  html[data-theme="light"] .flight-card.return h3{color:#8a491a;}
+  @media(min-width:640px){.flight-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
   .summary-card{margin:0;padding:.9rem;min-height:112px;}
   .summary-card-action{cursor:pointer;transition:border-color .18s ease,transform .18s ease;}
   .summary-card-action:hover,.summary-card-action:focus-visible{border-color:var(--accent);transform:translateY(-1px);}
@@ -307,7 +328,7 @@
 
   <section class="app-view active" data-view="home" id="home-view">
     <article class="card today-hero">
-      <img class="cover-image" id="coverImage" alt="" onerror="this.style.display='none'">
+      <img class="cover-image" id="coverImage" alt="" decoding="async" onerror="this.style.display='none'">
       <div class="cover-location" id="coverLocation"></div>
       <div class="cover-content">
         <div class="today-kicker" id="homeMode">旅程總覽</div>
@@ -324,6 +345,20 @@
         </div>
       </div>
     </article>
+    <div class="home-travel">
+      <section class="travel-countdown" aria-labelledby="countdownTitle">
+        <div class="travel-card-top">
+          <h2 id="countdownTitle">旅程狀態</h2>
+          <span class="trip-length" id="tripLength"></span>
+        </div>
+        <p class="countdown-message" id="tripCountdown"></p>
+        <p class="travel-caption" id="countdownCaption"></p>
+      </section>
+      <section class="home-flights" id="homeFlights" aria-labelledby="homeFlightsTitle" hidden>
+        <h2 id="homeFlightsTitle">班機資訊</h2>
+        <div class="flight-grid" id="flightCards"></div>
+      </section>
+    </div>
     <div class="summary-grid" id="homeSummary"></div>
     <section class="card">
       <h2 id="homeTimelineTitle"><span class="n">今日</span> 行程摘要</h2>
@@ -410,7 +445,7 @@
 {
   "title": "東京＆野澤溫泉 10 天 9 夜跨年滑雪之旅",
   "startDate": "2026-12-26",
-  "lastModified": "2026-11-14",
+  "lastModified": "2026-12-04",
   "colorScheme": "雪夜冰藍．跨年金",
   "coverPhoto": "https://upload.wikimedia.org/wikipedia/commons/6/66/Kenashi-yama_Mountain_observed_from_Nozawa-onsen_in_winter.jpg",
   "coverTitle": "東京 × 野澤溫泉",
@@ -433,8 +468,8 @@
   },
   "flights": {
     "booked": [
-      { "label": "去程 中華航空 CI108", "code": "CI108", "time": "12/26 桃園機場 T2 14:25 起飛 → 成田機場 T2 18:45 抵達" },
-      { "label": "回程 中華航空 CI105", "code": "CI105", "time": "01/04 成田機場 T2 17:45 起飛 → 桃園機場 T2 20:55 抵達" }
+      { "direction": "outbound", "airline": "中華航空", "code": "CI108", "date": "2026-12-26", "departure": { "airport": "桃園機場 T2", "time": "14:25", "localTimeLabel": "台灣時間" }, "arrival": { "airport": "成田機場 T2", "time": "18:45", "localTimeLabel": "日本時間" } },
+      { "direction": "return", "airline": "中華航空", "code": "CI105", "date": "2027-01-04", "departure": { "airport": "成田機場 T2", "time": "17:45", "localTimeLabel": "日本時間" }, "arrival": { "airport": "桃園機場 T2", "time": "20:55", "localTimeLabel": "台灣時間" } }
     ],
     "candidates": []
   },
@@ -473,27 +508,28 @@
     "餐飲候選｜2026/10/30 依旅伴收藏清單整理；候選不等於已訂位。Gochisou Pizza、Juntos 與 Genki Burger 當時在 Google 地圖標示暫時關閉，保留可能冬季營業的選項，但須向店家確認，不保證雪季恢復。"
   ],
   "onsenGuide": {
-    "officialCheckedOn": "2026-10-10",
-    "summary": "浴池水溫採旅客紀錄的約略值／區間，僅供參考，非即時數據。野澤外湯的實際水溫會隨日期、泉源流量與加水狀況變化；泉源溫度不等於浴池實際溫度。",
-    "provenanceNote": "水溫綜合使用者提供的旅客紀錄與公開網路評論；秋葉、松葉、新田、橫落與十王堂五湯已補網路參考區間，來源列於各列『紀錄與注意』。不同年份、男女浴池與加水狀況差異很大，區間不是當日保證值；其餘原始摘要仍可能缺量測日期。下方官方連結只核對名稱、時段、禮儀與公告，不是浴池水溫證據。",
+    "officialCheckedOn": "2026-12-04",
+    "summary": "截至 2026/12/4，秋葉湯仍依 11/24 公告預計 12 月中旬左右恢復，尚未確認實際再開；新田湯 12/1–3/31 一般開放時間為 06:00–21:00。行前查最新公告；水溫僅為旅客紀錄參考。",
+    "provenanceNote": "水溫綜合使用者提供的旅客紀錄與公開網路評論；秋葉、松葉、新田、橫落與十王堂五湯已補網路參考區間，來源列於各列『紀錄與注意』。不同年份、男女浴池與加水狀況差異很大，區間不是當日保證值；其餘原始摘要仍可能缺量測日期。下方官方連結核對名稱、時段、禮儀與公告，不是浴池水溫證據。",
     "safetyNote": "入浴前先確認當日水溫，勿勉強入浴；若過熱、刺痛、頭暈或身體不適，立即離開浴池。『溫湯』約 43–44°C 對部分旅客仍可能過熱；孕婦應避免浸泡高溫外湯及防範浴室地面濕滑，改以民宿淋浴或外觀巡禮為主。",
     "planningNote": "12/28–1/1 每天晚餐後安排一間主浴場（12/31 以大晦日夜滑與跨年煙火為主，滝湯列為不夜滑或天候不佳時的彈性備案），五天不重複；餐後先休息再依身體狀況出發，飲酒後不泡湯。時段包含步行、換衣與休息，不是連續浸泡時間；晚餐延誤、浴場關閉、水溫或雪路不合就取消，不為打卡趕路。地圖為具名浴場或周邊概略位置，不保證入口與冬季步行路線。",
     "etiquette": "入浴前先清洗身體，毛巾不入浴池；保持安靜並投香油錢支持湯仲間維護。加水先依現場規則與其他使用者協調，水溫適合後停止加水，不自行持續放水；不在深夜入浴。",
     "sources": [
       { "label": "官方 13 湯與禮儀（非浴池水溫來源）", "url": "https://nozawakanko.jp/hotspring/" },
       { "label": "官方外湯地圖 PDF", "url": "https://nozawakanko.jp/wp/wp-content/themes/nozawa_kanko/assets/img/hotspring/pdf/sotoyu_map.pdf" },
-      { "label": "秋葉湯休止公告", "url": "https://nozawakanko.jp/13524/" }
+      { "label": "秋葉湯休止延長與預定再開公告（11/24 更新）", "url": "https://nozawakanko.jp/13524/" },
+      { "label": "新田湯冬季一般開放時間（11/27 更新）", "url": "https://nozawakanko.jp/15237/" }
     ],
     "baths": [
       { "id": "oyu", "name": "大湯", "japaneseName": "大湯（おおゆ）", "temperatureStatus": "reported", "temperatureObserved": "溫湯約 43°C；熱湯約 50°C", "temperatureNote": "個別巡湯紀錄，量測日期與原文待核實；熱湯可能過熱，不代表每日固定值。", "visitPriority": "經典初訪", "purpose": "經典木造湯屋、初訪代表體驗。", "safetyNote": "先試溫湯；若過熱不要泡熱湯。", "openingHours": "冬季 06:00–23:00；依當日公告" },
       { "id": "kawahara", "name": "河原湯", "japaneseName": "河原湯（かわはらゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 48–50°C（估測）", "temperatureNote": "2015 年 2 月個人紀錄；當時非常燙且曾現場調整，原文待核實。", "visitPriority": "替換選項", "alternativeWhen": "想安排傳統外湯，但需接受高溫不確定性。", "safetyNote": "舊估測不代表當日水溫，過熱就跳過。" },
-      { "id": "akiha", "name": "秋葉湯", "japaneseName": "秋葉の湯（あきはのゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 41–49°C（網路參考）", "temperatureNote": "旅客評論有冷泉調整後約 41–42°C、約 42°C，以及約 49°C 加水後仍約 47°C 的不同紀錄；區間綜合不同時期，不是固定或即時溫度。", "temperatureSource": "https://onsen.nifty.com/iiyama-nagano-onsen/onsen007667/kuchikomi/", "visitPriority": "恢復開放後再考慮", "alternativeWhen": "依住宿位置、步行動線與當日開放狀況替換。", "safetyNote": "低溫紀錄不代表當天容易入浴；若過熱就取消，冷泉調整遵守現場規則。", "availabilityNote": "官方公告因解體工事，預計 2026/5/11–10/30 利用休止；這不是冬季已恢復的保證，12 月出發前再次確認。" },
+      { "id": "akiha", "name": "秋葉湯", "japaneseName": "秋葉の湯（あきはのゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 41–49°C（網路參考）", "temperatureNote": "旅客評論有冷泉調整後約 41–42°C、約 42°C，以及約 49°C 加水後仍約 47°C 的不同紀錄；區間綜合不同時期，不是固定或即時溫度。", "temperatureSource": "https://onsen.nifty.com/iiyama-nagano-onsen/onsen007667/kuchikomi/", "visitPriority": "恢復開放後再考慮", "alternativeWhen": "依住宿位置、步行動線與當日開放狀況替換。", "safetyNote": "低溫紀錄不代表當天容易入浴；若過熱就取消，冷泉調整遵守現場規則。", "availabilityNote": "官方 2026/11/24 更新：工程休止期由原預定延至 12 月中旬左右，並預定屆時恢復；截至 12/4 官方仍未確認實際再開，出發前查最新公告，不要先排為必到。" },
       { "id": "asagama", "name": "麻釜湯", "japaneseName": "麻釜の湯（あさがまのゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 44°C（估測）", "temperatureNote": "2015 年 2 月個人紀錄；當時正在加水降溫，原文待核實。這不是麻釜泉源溫度。", "visitPriority": "替換選項", "alternativeWhen": "想走麻釜一帶的溫泉街路線。", "safetyNote": "麻釜（おがま）泉源不是浴場，非村民不得進入泉源區。" },
       { "id": "kamitera", "name": "上寺湯", "japaneseName": "上寺湯（かみてらゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 45°C（估測）", "temperatureNote": "個人巡湯紀錄；當次旅客選擇不入浴，日期與原文待核實。", "visitPriority": "替換選項", "alternativeWhen": "想補充溫泉街巡禮。" },
       { "id": "kumanotearai", "name": "熊手洗湯", "japaneseName": "熊の手洗湯（くまのてあらいゆ）", "temperatureStatus": "reported", "temperatureObserved": "溫湯約 40–43°C；熱湯約 42–44°C", "temperatureNote": "多篇個人紀錄，不同日期數值有差異；各篇日期與原文待核實。", "visitPriority": "五日中優先考慮", "purpose": "滑雪後放鬆、相對容易入門。", "safetyNote": "相對低溫不代表人人適合，仍須先確認當日水溫。", "openingHours": "冬季 06:00–23:00；依當日公告" },
       { "id": "matsuba", "name": "松葉湯", "japaneseName": "松葉の湯（まつばのゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 43–47°C（網路參考）", "temperatureNote": "旅客評論有約 43°C 與約 47°C 的浴池紀錄；加水、日期與浴池不同會改變溫度，這是粗略比較區間而非當日保證。", "temperatureSource": "https://onsen.nifty.com/iiyama-nagano-onsen/onsen007674/kuchikomi/", "visitPriority": "替換選項", "alternativeWhen": "依住宿位置、步行動線與當日開放狀況替換。", "safetyNote": "浴場位於二樓，注意階梯與濕滑地面；先確認水溫，不以湯色判斷可否入浴。" },
       { "id": "nakao", "name": "中尾湯", "japaneseName": "中尾の湯（なかおのゆ）", "temperatureStatus": "estimated", "temperatureObserved": "溫湯約 43–46°C；熱湯約 47–50°C（估測）", "temperatureNote": "旅客評論與個人估測彙整，可信度低於明確量測紀錄；日期與原文待核實。", "visitPriority": "巡湯收尾", "purpose": "規模較大的浴場，五日巡湯收尾。", "safetyNote": "優先考慮溫湯；水溫不合適就取消或調整，勿勉強入浴。", "openingHours": "冬季 06:00–23:00；依當日公告" },
-      { "id": "shinden", "name": "新田湯", "japaneseName": "新田の湯（しんでんのゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 43–44°C（網路參考）", "temperatureNote": "旅客評論有加水後約 43°C 與接近 44°C 的浴池紀錄；區間受當次加水與不同時期影響，不是未加水或目前水溫的保證。", "temperatureSource": "https://onsen.nifty.com/iiyama-nagano-onsen/onsen007670/kuchikomi/", "visitPriority": "替換選項", "alternativeWhen": "依住宿位置、步行動線與當日開放狀況替換。", "safetyNote": "43–44°C 對部分旅客仍可能過熱，勿勉強入浴。" },
+      { "id": "shinden", "name": "新田湯", "japaneseName": "新田の湯（しんでんのゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 43–44°C（網路參考）", "temperatureNote": "旅客評論有加水後約 43°C 與接近 44°C 的浴池紀錄；區間受當次加水與不同時期影響，不是未加水或目前水溫的保證。", "temperatureSource": "https://onsen.nifty.com/iiyama-nagano-onsen/onsen007670/kuchikomi/", "visitPriority": "替換選項", "alternativeWhen": "依住宿位置、步行動線與當日開放狀況替換。", "safetyNote": "43–44°C 對部分旅客仍可能過熱，勿勉強入浴。", "openingHours": "一般開放 06:00–21:00（2026/12/1–2027/3/31；依官方公告）" },
       { "id": "shinyu", "name": "真湯", "japaneseName": "真湯（しんゆ）", "temperatureStatus": "reported", "temperatureObserved": "約 48°C", "temperatureNote": "個人巡湯紀錄；當次旅客表示過熱而未能正常入浴，日期與原文待核實。", "visitPriority": "特色體驗，可跳過", "purpose": "特色泉色與湯花。", "safetyNote": "高溫風險；當天太熱就放棄入浴，不必完成打卡。", "openingHours": "06:00–22:00；依當日公告" },
       { "id": "taki", "name": "滝湯／瀧湯", "japaneseName": "滝の湯（たきのゆ）", "temperatureStatus": "reported", "temperatureObserved": "約 42–45°C", "temperatureNote": "個人紀錄；曾在加水後降至約 42°C，日期與原文待核實，不保證未加水時的溫度。", "visitPriority": "山邊體驗，可跳過", "purpose": "山邊環境、特色泉水。", "safetyNote": "冬季留意坡道積雪，穿防滑鞋並保留步行時間；不因參考溫度較低而忽略當日高溫。", "openingHours": "冬季 06:00–22:00；依當日公告" },
       { "id": "yokochi", "name": "橫落湯", "japaneseName": "横落の湯（よこちのゆ）", "temperatureStatus": "estimated", "temperatureObserved": "約 43–44°C（體感參考）", "temperatureNote": "旅客評論有浴池體感約 43°C 與約 44°C 的紀錄；另有約 50°C 供給水的紀錄，不能當成整池實測上限。表列只採浴池體感區間，不是即時量測。", "temperatureSource": "https://onsen.nifty.com/iiyama-nagano-onsen/onsen007675/kuchikomi/", "visitPriority": "替換選項", "alternativeWhen": "依住宿位置、步行動線與當日開放狀況替換。", "safetyNote": "曾有過熱無法入浴的評論，實際可能遠高於表列體感區間；勿勉強入浴。" },
@@ -533,42 +569,41 @@
     ]
   },
   "taxRefund": {
-    "checkedOn": "2026-10-01",
+    "checkedOn": "2026-12-04",
     "effectiveDate": "2026-11-01",
     "departureDate": "2027-01-04",
-    "summary": "先付含稅價 → 托運前確認攜出 → 店家／退款業者返款",
+    "summary": "同店同日未稅滿 ¥5,000；購物先付含稅價 → 本人 90 日內出境並於托運前完成海關確認 → 店家／退款業者依店家方式退款，不保證機場即時退款。",
     "airportNote": "1/4 CI105 17:45 起飛，建議約 14:00 抵達成田 T2。這是行程緩衝建議，不是官方要求；先完成免稅品攜出確認（含必要的人工查驗），才交付托運行李。",
     "sections": [
       {
-        "title": "購物時｜先確認資格與退款方式",
+        "title": "購物時｜出示護照，確認門檻與退款方式",
         "items": [
-          "2026/11/1 起的購買適用リファンド（先課稅、後退款）方式，本次旅程購物適用新制；請在有提供免稅手續的店家出示護照等資格文件，購物當下完成登錄，不是拿任何一般收據都能在機場補退稅。",
-          "先支付含消費稅的金額，依店家指示登錄收款方式；當場問清楚退款業者、手續費、退款時程與查詢方式。退款由店家或受託業者辦理，不是海關現場統一發錢，也不保證全額或立即入帳。",
-          "保留收據、商品清單及退款登錄憑證；在日本要吃掉、喝掉或用完的商品，建議與要帶回台灣的免稅品分開結帳。"
+          "2026/11/1 起改採退款制。本次旅程購物適用新制：符合資格的旅客在免稅店出示護照等文件，店家辦妥免稅購買手續；同一店家同一天未稅金額合計須達 ¥5,000。",
+          "購物時先付含稅價。詢問店家如何登錄退款、退款業者、手續費與預計時間，並保存收據及退款資料；退款於海關確認後由店家／退款業者處理，方式與時間依店家，不保證機場即時現金退款。",
+          "消耗品特殊密封包裝已取消，但食品、飲料、化妝品等若在日本消耗，不能取得該筆退款；建議與會在日本使用／食用的商品分開結帳。"
         ]
       },
       {
-        "title": "整理行李｜同一筆商品要帶齊",
+        "title": "整理行李｜免稅品本人帶出日本",
         "items": [
-          "須在購買日起 90 日內出境並接受海關確認；將全部免稅品帶在本人可出示的行李內，依收據分組、放在容易取出的地方。護照、收據與退款資料保持隨手可取。",
-          "海關以一次購買手續（收據等）為單位確認；其中一項不在身上，該筆其他商品也無法取得確認與退款。特殊包裝取消不等於可在日本吃掉或用完消耗品；若已消耗全部或部分，勿直接操作機台申報，應先向海關窗口說明。",
-          "不要把免稅品交給不同航班的朋友攜帶，或自行郵寄回國當作攜出證明；旅客自行別送的免稅處理已廢止。大容量液體依航空安檢規則裝入托運行李，但先完成海關確認再交運；回台灣的檢疫與入境限制另行適用。"
+          "須於購買日起 90 日內出境；本人須能出示並將全部免稅品帶出日本。依收據分組、放在容易取出的行李，護照、收據與退款資料隨身備妥。",
+          "海關按每筆購買手續／收據確認；同一筆有任何商品未能出示，該筆商品都不能取得確認與退款。不要交由不同航班旅客攜帶，也不要自行郵寄回國代替本人攜出。",
+          "若該筆消耗品已全部或部分在日本使用／食用，勿直接以端末申請退款，應向海關窗口說明；回台灣的檢疫與入境限制另行確認。"
         ]
       },
       {
-        "title": "成田出境｜確認完成再托運",
+        "title": "成田出境｜托運前完成海關確認",
         "items": [
-          "在國際線出發大廳、托運前的免稅手續端末（KIOSK／電子端末）讀取護照並查看結果；如顯示須查驗，攜全部相關商品至海關窗口，完成人工查驗才可托運。機台判定快不代表排隊與查驗也快。",
-          "官方列成田可使用 Visit Japan Web 替代端末，但須在機場指定區域連上手續專用無線網路（保安檢查前）；不能在飯店提前完成，也不是連上任意 Wi-Fi 即可。出發前再次確認成田 T2 當日指引與端末位置。",
-          "若已先把行李交航空公司，官方說明無法為此取回受託行李完成免稅查驗；因此即使先辦理報到，仍須保留行李到海關確認完成。之後再托運、安檢、出境與登機。",
-          "完成確認後仍須把商品實際帶出日本。保存確認結果與店家憑證，回台後依店家約定核對退款；未入帳向原店家／退款業者查詢，別把刷護照視為已收到退款。"
+          "在國際線出發大廳、托運前出示護照並依端末指示確認；若判定需查驗，帶齊該筆商品到海關窗口。完成後才托運，已交運的行李不能為退稅取回。",
+          "成田等指定大型機場可用 Visit Japan Web 線上確認，須在出發大廳指定區域連接手續專用 Wi-Fi、且在保安檢查前辦理；不能在飯店預先完成，也不能與入境 QR 混用。出發前查成田 T2 當日位置與指引。",
+          "海關確認不等於已收到退款；商品仍須實際帶出日本。保存確認結果與店家憑證，依店家方式追蹤退款。"
         ]
       }
     ],
     "sources": [
-      { "label": "觀光廳旅客新制說明", "url": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html" },
-      { "label": "觀光廳旅客常見問題", "url": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00023.html" },
-      { "label": "國稅廳新制／退款資訊", "url": "https://www.nta.go.jp/publication/pamph/shohi/menzei/201805/format/002.htm" }
+      { "label": "觀光廳｜旅客新制與門檻", "url": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html" },
+      { "label": "觀光廳｜旅客常見問題（出境與退款）", "url": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00023.html" },
+      { "label": "國稅廳｜退款制最新資料（2026/11 更新）", "url": "https://www.nta.go.jp/publication/pamph/shohi/menzei/201805/format/002.htm" }
     ]
   },
   "reminders": [
@@ -647,7 +682,7 @@
     },
     {
       "date": "2026-12-28", "weekday": "週一", "theme": "提早入村．下午半日滑與溫泉街慢遊",
-      "tips": ["預計搭 Hakutaka 555 於 08:41 從東京出發、10:28 抵飯山；車次為提供的規劃，出發前核對 12/28 時刻與購票狀態。飯山轉巴士時間緊，誤點或客滿可改搭計程車", "本日採雙軌行程：滑雪組 13:00 領雪具後下午於日影／上之平熱身，孕婦／慢遊組可於住宿休息或搭長坂 Gondola 上山喝熱飲會合", "保留 Gochisou Pizza 晚餐候選：2026/10/30 Google 地圖標示暫時關閉，可能冬季才營業但尚未確認；TableCheck 若未開放訂位，向店家核對後再安排，不以其他未確認店家作唯一備案"],
+      "tips": ["東京→飯山已預約 JR 北陸新幹線 Hakutaka 555（12/28 08:41–10:28）；巴士轉乘仍須核對當季時刻，誤點或客滿可改搭計程車。", "野澤溫泉滑雪場已於 12/2 開季；截至 12/4 10:04 官方僅列長坂 Gondola、やまびこ第2フォー與やまびこDコース，積雪 30 cm，並提醒雪道狹窄及地形高低差。設備故障期間僅售一日券與觀光 Gondola 券。這不是 12/28 的營運保證，出發前重查官方雪況、纜車、雪道與售票公告。", "本日採雙軌行程：滑雪組 13:00 領雪具後下午於日影／上之平熱身，孕婦／慢遊組可於住宿休息或搭長坂 Gondola 上山喝熱飲會合", "保留 Gochisou Pizza 晚餐候選：2026/10/30 Google 地圖標示暫時關閉，可能冬季才營業但尚未確認；TableCheck 若未開放訂位，向店家核對後再安排，不以其他未確認店家作唯一備案"],
       "alternatives": [
         { "label": "滑雪組（取件後約 13:40–16:00）", "summary": "13:00 到 Sports Thanx 長坂店領取已預約單板套組，完成試穿後搭纜車前往上之平與 Paradise 寬緩雪道，15:30 起收尾下山。" },
         { "label": "孕婦／慢遊組（12:30–16:00）", "summary": "村內住宿休息整理 → 大湯通溫泉街散步、烘焙坊與咖啡廳午茶；或買長坂 Gondola 觀光來回票上山，依實際開放與步行條件決定是否會合。" },
@@ -657,7 +692,9 @@
       ],
       "slots": [
         { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "四谷三丁目站周邊住宿 → 東京站", "time": "07:15–08:15", "review": "先依私人訂房憑證離開住宿，可由四谷三丁目搭丸之內線至東京站；含行李、進站及找月台時間，目標 08:15 前抵達新幹線月台附近。實際住宿入口與步行時間以私人憑證為準。", "transport": { "mode": "東京 Metro／步行", "fare": "依當日票價", "duration": "預留約 60 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "東京站 → JR 飯山站（Hakutaka 555）", "time": "08:41–10:28", "lat": 36.851058, "lng": 138.365325, "review": "預計搭 Hakutaka 555：東京 08:41 出發、飯山 10:28 抵達，車程 1 小時 47 分；這是規劃車次，不代表已購票，出發前核對當日時刻及購票狀態。", "transport": { "mode": "北陸新幹線 Hakutaka 555", "fare": "依實際票價與座席", "duration": "1 小時 47 分" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "東京站 → JR 飯山站（已預約 Hakutaka 555）", "time": "08:41–10:28", "lat": 36.851058, "lng": 138.365325, "review": "已預約北陸新幹線 Hakutaka 555：東京 08:41 出發、飯山 10:28 抵達，車程約 1 小時 47 分；實際乘車日期、座位及票券資料以個人預約憑證為準。", "transport": { "mode": "北陸新幹線 Hakutaka 555（已預約）", "fare": "依實際票價與座席", "duration": "1 小時 47 分" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "野澤溫泉滑雪場即時公告", "url": "https://nozawaski.com/" } },
         { "period": "morning", "name": "飯山站 → 野澤溫泉（巴士／計程車）", "time": "10:28–11:05", "lat": 36.851058, "lng": 138.365325, "locationNote": "地圖為飯山站轉乘點，並非巴士終點或住宿。", "locationSource": "https://en.nozawaski.com/access/coming-train-bus/", "review": "出站後至飯山站千曲川口 4 號乘車處，參考冬季 Nozawa Onsen Liner 10:43 出發、11:05 抵野澤溫泉中央巴士站；與預計列車僅間隔 15 分鐘，須先核對 12/28 班次。若列車誤點、巴士客滿或趕不上，改搭計程車；地圖為飯山站轉乘點。", "transport": { "mode": "Nozawa Onsen Liner／計程車", "fare": "依當日票價或跳錶", "duration": "巴士約 22 分鐘，候車與路況另計" }, "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方巴士時刻", "url": "https://nozawaonsen.info/en/nozawa-onsen-liner/" } },
         { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "野澤溫泉村內住宿寄放行李／辦理入住資料", "time": "11:05–12:15", "review": "抵達村內後依私人訂房憑證前往住宿、確認入口及寄放行李；若客房尚未整理完成，下午活動後再領房。此時段含站點至住宿移動；若接駁延誤，縮短午餐或請住宿協助安排寄放，並聯絡租借店。", "needsBooking": false, "leadDays": 0 },
         { "period": "noon", "kind": "restaurant", "showOnMap": false, "name": "午餐：長坂周邊彈性用餐", "time": "12:15–12:50", "lat": 36.922678, "lng": 138.442312, "review": "視入村與寄放行李時間選擇簡單午餐或外帶，預留前往 Sports Thanx 長坂店的時間；若延誤以 13:00 預約為優先。", "needsBooking": false, "leadDays": 0 },
@@ -774,7 +811,7 @@
     },
     {
       "date": "2027-01-02", "weekday": "週六", "theme": "飯山初詣．吉祥寺周邊入住",
-      "tips": ["鶴屋飯山店平日 09:30 起營業，1/2 新年營業尚未公告；務必在出發前查看官方店休日資訊，若休業就不為了超市延誤新幹線", "預計搭 Hakutaka 564，飯山 14:13 出發、東京 15:52 抵達；這是規劃車次，不代表已購票，出發前核對 1/2 時刻及購票狀態，並預留取行李與候車時間", "返東京後搭 JR 中央線前往吉祥寺周邊住宿；先入住與休息，晚間只安排站區附近用餐或散步，不為年初營業中的店家或福袋趕路"],
+      "tips": ["鶴屋飯山店平日 09:30 起營業，1/2 新年營業尚未公告；務必在出發前查看官方店休日資訊，若休業就不為了超市延誤新幹線", "飯山→東京已預約 JR 北陸新幹線 Hakutaka 564（1/2 14:13–15:52）；實際乘車日期、座位及票券資料以個人預約憑證為準，並預留取行李與候車時間", "返東京後搭 JR 中央線前往吉祥寺周邊住宿；先入住與休息，晚間只安排站區附近用餐或散步，不為年初營業中的店家或福袋趕路"],
       "alternatives": [
         { "label": "吉祥寺周邊晚餐", "summary": "以吉祥寺站周邊可營業的餐飲店為候選；1/2 年初營業與座位待確認，依當日開店情況彈性用餐，不代表已訂位。" }
       ],
@@ -784,8 +821,8 @@
         { "period": "morning", "name": "正受庵 (Shojoan) 新年初詣", "time": "09:30–10:30", "lat": 36.85, "lng": 138.366, "review": "飯山寺町一帶散策與參拜；需預留往返超市的步行時間，寺院新年開放以現場公告為準。", "needsBooking": false, "leadDays": 0 },
         { "period": "morning", "name": "鶴屋 飯山店（ツルヤ）採買", "time": "10:50–11:20", "lat": 36.8464532, "lng": 138.3594322, "review": "前往飯山站西南側的鶴屋飯山店選購在地零食與伴手禮，採買後要帶回車站；平常 09:30–20:00，1/2 是否營業及實際時段務必事先核對官網，休業就直接回站用餐。", "openingHours": "平日 09:30–20:00；1/2 新年營業未確認", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方門市與營業資訊", "url": "https://www.tsuruya-corp.co.jp/store/iiyama.html" } },
         { "period": "noon", "name": "飯山名物富倉蕎麥麵午餐", "time": "11:35–12:20", "lat": 36.851058, "lng": 138.365325, "review": "回飯山站周邊享用富倉蕎麥麵，參考價約 ¥1,000–1,300；1/2 店家可能休息，請現場確認並準備站內備案。", "openingHours": "參考約 11:00–14:00；1/2 營業待確認", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "飯山站取行李／候車", "time": "13:20–14:13", "lat": 36.851058, "lng": 138.365325, "review": "午餐後可在車站附近休息，目標 13:20 前返回飯山站取行李、確認月台並候車；預計搭 14:13 的 Hakutaka 564，實際時刻與購票狀態請核對。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "飯山 → 東京（Hakutaka 564）", "time": "14:13–15:52", "lat": 35.681236, "lng": 139.767125, "review": "預計搭 Hakutaka 564：飯山 14:13 出發、東京 15:52 抵達，車程 1 小時 39 分；這是規劃車次，不代表已購票，出發前核對當日時刻及購票狀態。", "transport": { "mode": "北陸新幹線 Hakutaka 564", "fare": "依實際票價與座席", "duration": "1 小時 39 分" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "飯山站取行李／候車", "time": "13:20–14:13", "lat": 36.851058, "lng": 138.365325, "review": "午餐後可在車站附近休息，目標 13:20 前返回飯山站取行李、確認月台並候車；已預約 14:13 的 Hakutaka 564，座位及票券資料以個人預約憑證為準。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "飯山 → 東京（已預約 Hakutaka 564）", "time": "14:13–15:52", "lat": 35.681236, "lng": 139.767125, "review": "已預約 Hakutaka 564：飯山 14:13 出發、東京 15:52 抵達，車程約 1 小時 39 分；實際乘車日期、座位及票券資料以個人預約憑證為準。", "transport": { "mode": "北陸新幹線 Hakutaka 564（已預約）", "fare": "依實際票價與座席", "duration": "1 小時 39 分" }, "needsBooking": false, "leadDays": 0 },
         { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "東京站 → 吉祥寺站周邊住宿", "time": "15:52–16:50", "review": "抵東京站後搭 JR 中央線前往吉祥寺，再依私人訂房憑證辦理入住。含出站、行李移動與轉乘緩衝；本頁不公開住宿名稱、入口或導航。", "transport": { "mode": "JR 中央線／步行", "fare": "依當日票價", "duration": "預留約 58 分鐘，依實際班次與行李移動調整" }, "needsBooking": false, "leadDays": 0 },
         { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "吉祥寺站周邊住宿 Check-in", "time": "16:50–17:20", "review": "已預訂 1/2–1/4 兩晚，先辦理入住並放好行李；實際名稱、入口與入住指引請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 },
         { "period": "evening", "name": "吉祥寺站周邊散步／採買（視營業）", "time": "17:20–19:00", "lat": 35.703152, "lng": 139.579678, "review": "入住後可在吉祥寺站周邊公共商圈短暫散步或採買；1/2 年初營業時間待確認，依體力與店家公告調整，不安排跨區購物。", "needsBooking": false, "leadDays": 0 },
@@ -841,7 +878,8 @@
 </script>
 
 <script>
-// ===== map.js（原樣內聯，來自 travel-plan-viz skill assets/map.js） =====
+(function () {
+// ===== 共用輸出與 Leaflet 渲染 =====
 function escapeHTML(s) {
   return String(s)
     .replace(/&/g, '&amp;')
@@ -878,48 +916,12 @@ function buildMapAppLinks(lat, lng, label) {
     url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lat + ',' + lng),
   }];
 }
-var GCJ_A = 6378245.0;
-var GCJ_EE = 0.00669342162296594323;
-function isInChinaBBox(lat, lng) {
-  return lng >= 72.004 && lng <= 137.8347 && lat >= 0.8293 && lat <= 55.8271;
-}
-function gcjTransformLat(x, y) {
-  var ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
-  ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
-  ret += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
-  ret += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320.0 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
-  return ret;
-}
-function gcjTransformLng(x, y) {
-  var ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
-  ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
-  ret += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
-  ret += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
-  return ret;
-}
-function gcj02ToWgs84(lat, lng) {
-  if (!isInChinaBBox(lat, lng)) return { lat: lat, lng: lng };
-  var dLat = gcjTransformLat(lng - 105.0, lat - 35.0);
-  var dLng = gcjTransformLng(lng - 105.0, lat - 35.0);
-  var radLat = lat / 180.0 * Math.PI;
-  var magic = Math.sin(radLat);
-  magic = 1 - GCJ_EE * magic * magic;
-  var sqrtMagic = Math.sqrt(magic);
-  dLat = (dLat * 180.0) / ((GCJ_A * (1 - GCJ_EE)) / (magic * sqrtMagic) * Math.PI);
-  dLng = (dLng * 180.0) / (GCJ_A / sqrtMagic * Math.cos(radLat) * Math.PI);
-  return { lat: lat - dLat, lng: lng - dLng };
-}
 function routeCoordinates(points) {
   return points.map(function (p) { return [p.lat, p.lng]; });
 }
-function initTravelMap(elementId, points, opts) {
+function initTravelMap(elementId, opts) {
   opts = opts || {};
   var container = document.getElementById(elementId);
-  if (typeof L === 'undefined' || navigator.onLine === false) {
-    container.classList.add('map-unavailable');
-    container.textContent = '目前無法載入互動地圖；行程文字仍可閱讀。請連線後重新整理以使用地圖與導航。';
-    return { setTravelPoints: function () {}, invalidateSize: function () {}, openTravelPoint: function () {} };
-  }
   var map = L.map(elementId);
   var tileWarning = document.createElement('p');
   tileWarning.className = 'map-tile-warning';
@@ -929,15 +931,18 @@ function initTravelMap(elementId, points, opts) {
   L.tileLayer(opts.tileUrl || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: opts.attribution || '© OpenStreetMap contributors',
     maxZoom: 19,
-  }).on('tileerror', function () { tileWarning.hidden = false; })
-    .on('tileload', function () { tileWarning.hidden = true; }).addTo(map);
+  }).on('loading', function () { tileWarning.hidden = true; })
+    .on('tileerror', function () { tileWarning.hidden = false; }).addTo(map);
   var markerLayer = L.layerGroup().addTo(map);
   var routeLine;
   var markersByNumber = {};
   map.setTravelPoints = function (nextPoints) {
     markerLayer.clearLayers();
     markersByNumber = {};
-    if (routeLine) map.removeLayer(routeLine);
+    if (routeLine) {
+      map.removeLayer(routeLine);
+      routeLine = null;
+    }
     nextPoints.forEach(function (p, i) {
       var number = p.number || (i + 1);
       var icon = L.divIcon({
@@ -955,13 +960,14 @@ function initTravelMap(elementId, points, opts) {
             return '<a href="' + l.url + '" target="_blank" rel="noopener">' + escapeHTML(l.label) + '</a>';
           }).join(' · ')
       );
-          markersByNumber[number] = marker;
+      markersByNumber[number] = marker;
     });
     var coords = routeCoordinates(nextPoints);
     if (coords.length > 1) {
       routeLine = L.polyline(coords, { dashArray: '6 8', weight: 2, color: '#38bdf8' }).addTo(map);
     }
-    if (coords.length) map.fitBounds(coords, { padding: [30, 30] });
+    if (coords.length) map.fitBounds(coords, { padding: [30, 30], maxZoom: 16, animate: false });
+    else map.setView([36, 139], 7);
   };
   map.openTravelPoint = function (number) {
     var marker = markersByNumber[number];
@@ -969,13 +975,9 @@ function initTravelMap(elementId, points, opts) {
     map.panTo(marker.getLatLng());
     marker.openPopup();
   };
-  map.setTravelPoints(points);
   return map;
 }
-</script>
-
-<script>
-// ===== reminders.js（原樣內聯，來自 travel-plan-viz skill assets/reminders.js） =====
+// ===== 提醒 =====
 function computeReminders(startDateISO, items) {
   return items
     .map(function (it) {
@@ -997,30 +999,25 @@ function renderChecklistHTML(reminders) {
   return '<ul class="pretrip-todo">' + lis + '</ul>';
 }
 function reminderBadgeHTML(leadDays) {
-  return '<span class="reminder-badge animate__animated animate__pulse animate__slower animate__infinite">⚠️ 建議提前' + leadDays + '天訂</span>';
+  return '<span class="reminder-badge">⚠️ 建議提前' + leadDays + '天訂</span>';
 }
-</script>
-
-<script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onload="document.dispatchEvent(new Event('travel-map-ready'))"></script>
-<script>
-(function () {
   var trip = JSON.parse(document.getElementById('trip-data').textContent);
 
   // 依出發日計算重要提醒，不提供勾選狀態。
   var reminders = computeReminders(trip.startDate, trip.reminders);
-  document.getElementById('checklist').innerHTML = renderChecklistHTML(reminders);
 
   function startTime(value) {
     var match = String(value || '').match(/\d{1,2}:\d{2}/);
     return match ? match[0] : String(value || '彈性');
   }
 
-  function tripClock(date) {
-    var parts = {};
-    new Intl.DateTimeFormat('en-GB', {
+  var tokyoClock = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    }).formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
+  });
+  function tripClock(date) {
+    var parts = {};
+    tokyoClock.formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
     return { date: parts.year + '-' + parts.month + '-' + parts.day,
       minutes: Number(parts.hour) * 60 + Number(parts.minute) };
   }
@@ -1083,12 +1080,29 @@ function reminderBadgeHTML(leadDays) {
     return match;
   }
 
+  var bookedFlights = (trip.flights || {}).booked || [];
+  var outboundFlight = bookedFlights.find(function (flight) { return flight.direction === 'outbound'; });
+  var returnFlight = bookedFlights.find(function (flight) { return flight.direction === 'return'; });
+
+  function flightDirection(flight) {
+    return flight.direction === 'return' ? '回程' : '去程';
+  }
+
+  function flightLabel(flight) {
+    return flightDirection(flight) + ' ' + flight.airline + ' ' + flight.code;
+  }
+
+  function flightSummary(flight) {
+    return flight.date.slice(5).replace('-', '/') + ' ' + flight.departure.airport + ' ' + flight.departure.time
+      + ' 起飛 → ' + flight.arrival.airport + ' ' + flight.arrival.time + ' 抵達';
+  }
+
   function renderFlightSlot(flight) {
     if (!flight) return '';
     return '<div class="slot slot-flight">'
-      + '<div class="slot-name">✈️ ' + escapeHTML(flight.label) + ' <span class="pill">已預訂</span></div>'
-      + '<div class="slot-time">' + escapeHTML(startTime(flight.time)) + '</div>'
-      + '<div class="timeline-detail"><strong>' + escapeHTML(flight.code || flight.label) + '</strong>' + escapeHTML(flight.time) + '</div>'
+      + '<div class="slot-name">✈️ ' + escapeHTML(flightLabel(flight)) + ' <span class="pill">已預訂</span></div>'
+      + '<div class="slot-time">' + escapeHTML(flight.departure.time) + '</div>'
+      + '<div class="timeline-detail"><strong>' + escapeHTML(flight.code) + '</strong>' + escapeHTML(flightSummary(flight)) + '</div>'
       + '</div>';
   }
 
@@ -1178,20 +1192,26 @@ function reminderBadgeHTML(leadDays) {
       + (bath.availabilityNote ? '<p class="transport-note transport-warning">' + escapeHTML(bath.availabilityNote) + '</p>' : '');
   }
 
-  function renderTripSummary() {
-    var preTrip = trip.preTrip || {};
-    var weather = preTrip.weather || {};
+  function renderAppHeader() {
     var lastModifiedEl = document.getElementById('lastModified');
     lastModifiedEl.dateTime = trip.lastModified;
     lastModifiedEl.textContent = formatDisplayDate(trip.lastModified);
     document.getElementById('tripTitle').textContent = trip.title;
+    var dates = formatDisplayDate(trip.days[0].date) + '~' + formatDisplayDate(trip.days[trip.days.length - 1].date);
     document.getElementById('tripDates').textContent = trip.days[0].date.replace(/-/g, '/') + '~' + trip.days[trip.days.length - 1].date.replace(/-/g, '/');
     document.getElementById('coverTripTitle').textContent = trip.coverTitle || trip.title;
     document.getElementById('coverTripSubtitle').textContent = trip.coverSubtitle || '';
     document.getElementById('coverLocation').textContent = trip.coverLocation || '';
-    document.getElementById('coverDates').textContent = formatDisplayDate(trip.days[0].date) + '~' + formatDisplayDate(trip.days[trip.days.length - 1].date);
+    document.getElementById('coverDates').textContent = dates;
     var coverPhoto = optimizedPhotoURL(trip.coverPhoto);
     if (coverPhoto) document.getElementById('coverImage').src = coverPhoto;
+    renderHomeFlights();
+  }
+
+  function renderMore() {
+    var preTrip = trip.preTrip || {};
+    var weather = preTrip.weather || {};
+    document.getElementById('checklist').innerHTML = renderChecklistHTML(reminders);
     document.getElementById('pretripContent').innerHTML = [
       ['天氣', weather.summary],
       ['穿搭', preTrip.packing],
@@ -1248,9 +1268,8 @@ function reminderBadgeHTML(leadDays) {
     var vjw = trip.visitJapanWeb;
     document.getElementById('vjw-section').hidden = !vjw;
     if (vjw) {
-      var arrivalFlight = ((trip.flights || {}).booked || [])[0];
       document.getElementById('vjwContent').innerHTML = '<p class="tax-refund-summary">' + escapeHTML(vjw.summary) + '</p>'
-        + (arrivalFlight ? '<p class="summary-note">去程參考：' + escapeHTML(arrivalFlight.time) + '；欄位依機票與官方畫面核對。</p>' : '')
+        + (outboundFlight ? '<p class="summary-note">去程參考：' + escapeHTML(flightSummary(outboundFlight)) + '；欄位依機票與官方畫面核對。</p>' : '')
         + (vjw.sections || []).map(function (section) {
           return '<details class="tax-refund-details"><summary>' + escapeHTML(section.title) + '</summary><ul class="vjw-checklist">'
             + (section.items || []).map(function (item) {
@@ -1277,7 +1296,7 @@ function reminderBadgeHTML(leadDays) {
           var url = safeExternalURL(source.url);
           return url ? '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener">' + escapeHTML(source.label) + ' ↗</a>' : '';
         }).join('') + '</div><p class="summary-note">官方資料核對：' + escapeHTML(refund.checkedOn)
-        + '；新制尚未於核對日實施，機場配置與店家退款細節請行前再次確認。</p>';
+        + '；新制適用於 2026/11/1 起的購買，機場配置與店家退款細節請行前再次確認。</p>';
     }
     document.querySelectorAll('#moreQuickNav [data-more-target]').forEach(function (btn) {
       var targetSection = document.getElementById(btn.dataset.moreTarget);
@@ -1285,89 +1304,146 @@ function reminderBadgeHTML(leadDays) {
     });
   }
 
-  renderTripSummary();
-
   function isRestaurantSlot(slot) {
     return slot.kind === 'restaurant';
   }
 
   function isMapExcludedSlot(slot) {
     return slot.kind === 'lodging' || slot.period === 'stay' || slot.showOnMap === false
-      || (isRestaurantSlot(slot) && slot.showOnMap !== true);
+      || (isRestaurantSlot(slot) && slot.showOnMap !== true)
+      || !Number.isFinite(slot.lat) || Math.abs(slot.lat) > 90
+      || !Number.isFinite(slot.lng) || Math.abs(slot.lng) > 180;
   }
 
-  // 地圖：彙整所有 slot 座標
-  var points = [];
-  var pointsByDay = {};
-  trip.days.forEach(function (day, di) {
-    var dayId = 'day' + (di + 1);
-    pointsByDay[dayId] = [];
-    (day.slots || []).forEach(function (s) {
-      if (isMapExcludedSlot(s)) {
-        delete s.mapNumber;
-        return;
+  function buildMapIndex() {
+    var all = [];
+    var bySlot = new WeakMap();
+    var byDay = {};
+    trip.days.forEach(function (day, di) {
+      byDay['day' + (di + 1)] = (day.slots || []).filter(function (slot) {
+        return !isMapExcludedSlot(slot);
+      }).map(function (slot, index) {
+        var point = { lat: slot.lat, lng: slot.lng, name: slot.name, time: slot.time, number: all.length + 1, locationNote: slot.locationNote };
+        all.push(point);
+        bySlot.set(slot, { all: point.number, daily: index + 1 });
+        return Object.assign({}, point, { number: index + 1 });
+      });
+    });
+    return { all: all, bySlot: bySlot, byDay: byDay };
+  }
+
+  function loadLeaflet() {
+    var base = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.';
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = base + 'css';
+    var script = document.createElement('script');
+    script.src = base + 'js';
+    return new Promise(function (resolve, reject) {
+      var remaining = 2;
+      var timer = window.setTimeout(function () { fail('載入逾時'); }, 8000);
+      function stop() {
+        window.clearTimeout(timer);
+        css.onload = css.onerror = script.onload = script.onerror = null;
       }
-      s.mapNumber = points.length + 1;
-      var point = { lat: s.lat, lng: s.lng, name: s.name, time: s.time, number: s.mapNumber, locationNote: s.locationNote };
-      points.push(point);
-      pointsByDay[dayId].push(point);
+      function fail(reason) {
+        stop();
+        css.remove();
+        script.remove();
+        reject(new Error(reason));
+      }
+      css.onload = script.onload = function () {
+        if (--remaining !== 0) return;
+        if (typeof L === 'undefined') { fail('Leaflet 未初始化'); return; }
+        stop();
+        resolve();
+      };
+      css.onerror = script.onerror = function () { fail('CDN 無法連線'); };
+      document.head.append(css, script);
     });
-  });
-  var mapOptions = {
-    tileUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri'
-  };
-  var travelMap = initTravelMap('map', points, mapOptions);
-  var mapReady = typeof L !== 'undefined' && navigator.onLine !== false;
-  var selectedMapDay = 'all';
-  document.addEventListener('travel-map-ready', function () {
-    if (!mapReady && typeof L !== 'undefined' && navigator.onLine !== false) {
-      var container = document.getElementById('map');
-      container.textContent = '';
-      container.classList.remove('map-unavailable');
-      travelMap = initTravelMap('map', points, mapOptions);
-      mapReady = true;
-      updateTravelMap(selectedMapDay);
-    }
-    travelMap.invalidateSize();
-  });
-  var mapStateEl = document.getElementById('mapState');
-  function updateTravelMap(day) {
-    selectedMapDay = day;
-    var selectedPoints = day === 'all' ? points : (pointsByDay[day] || []);
-    var displayedPoints = day === 'all' ? selectedPoints : selectedPoints.map(function (point, index) {
-      return { lat: point.lat, lng: point.lng, name: point.name, time: point.time, number: index + 1, locationNote: point.locationNote };
-    });
-    travelMap.setTravelPoints(displayedPoints);
-    mapStateEl.textContent = day === 'all'
-      ? '全行程 · ' + points.length + ' 個標記'
-      : 'Day ' + day.slice(3) + ' · ' + selectedPoints.length + ' 個標記';
   }
-  updateTravelMap('all');
 
-  // 每日時間軸卡片
+  var mapIndex;
+  var mapContainer = document.getElementById('map');
+  var mapStateEl = document.getElementById('mapState');
+  var travelMap;
+  var mapLoadState = 'idle';
+  var selectedMapDay = 'all';
+  var displayedMapDay;
+  var queuedMapPoint = null;
+  var activeView = 'home';
+
+  function showMapStatus(message, retry) {
+    mapContainer.classList.add('map-unavailable');
+    var status = document.createElement('div');
+    var text = document.createElement('p');
+    text.setAttribute('role', 'status');
+    text.textContent = message;
+    status.appendChild(text);
+    if (retry) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tab-btn';
+      button.dataset.retryMap = '';
+      button.textContent = '重試地圖';
+      status.appendChild(button);
+    }
+    mapContainer.replaceChildren(status);
+  }
+
+  function ensureTravelMap() {
+    if (mapLoadState === 'loading' || mapLoadState === 'ready') return;
+    if (navigator.onLine === false) {
+      mapLoadState = 'failed';
+      showMapStatus('目前無法載入互動地圖（離線）；行程文字仍可閱讀。', true);
+      return;
+    }
+    mapLoadState = 'loading';
+    showMapStatus('互動地圖載入中…', false);
+    loadLeaflet().then(function () {
+      mapLoadState = 'ready';
+      refreshTravelMap();
+    }, function (error) {
+      mapLoadState = 'failed';
+      queuedMapPoint = null;
+      showMapStatus('目前無法載入互動地圖（' + error.message + '）；行程文字仍可閱讀。', true);
+    });
+  }
+  function refreshTravelMap() {
+    if (mapLoadState !== 'ready' || activeView !== 'schedule') return;
+    if (!travelMap) {
+      mapContainer.replaceChildren();
+      mapContainer.classList.remove('map-unavailable');
+      travelMap = initTravelMap('map', {
+        tileUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        attribution: 'Tiles &copy; Esri'
+      });
+    }
+    travelMap.invalidateSize({ pan: false, debounceMoveend: true });
+    if (displayedMapDay !== selectedMapDay) {
+      travelMap.setTravelPoints(selectedMapDay === 'all' ? mapIndex.all : mapIndex.byDay[selectedMapDay]);
+      displayedMapDay = selectedMapDay;
+    }
+    if (queuedMapPoint !== null) {
+      travelMap.openTravelPoint(queuedMapPoint);
+      queuedMapPoint = null;
+    }
+  }
+
+  // 首次選取才生成日卡。
   var periodLabel = { morning: '早', noon: '中', evening: '晚', stay: '住宿' };
   var dayCardsEl = document.getElementById('dayCards');
-  var html = '';
   var dayTabsEl = document.getElementById('dayTabs');
-  [{ id: 'all', label: '全行程' }].concat(trip.days.map(function (day, index) {
-    return { id: 'day' + (index + 1), label: 'D' + (index + 1) + ' ' + shortDate(day.date) };
-  })).forEach(function (item) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'tab-btn' + (item.id === 'all' ? ' active' : '');
-    button.dataset.day = item.id;
-    button.textContent = item.label;
-    dayTabsEl.appendChild(button);
-  });
-  trip.days.forEach(function (day, di) {
+  var mapDayTabsEl = document.getElementById('mapDayTabs');
+  var dayCards = [];
+  function renderDayCard(day, di) {
+    var html = '';
     var dayId = 'day' + (di + 1);
     var featuredPhotoShown = false;
     var daySlots = day.slots || [];
     var staySlots = daySlots.filter(function (slot) { return slot.period === 'stay'; });
-    var bookedFlights = ((trip.flights || {}).booked || []);
     var lodging = lodgingForDate(day.date);
-    html += '<div class="day-card show" data-day="' + dayId + '">';
+    html += '<div class="day-card" data-day="' + dayId + '">';
     html += '<div class="day-head"><span class="pill gold">Day ' + (di + 1) + ' ｜ ' + day.date + '（' + day.weekday + '）</span></div>';
     html += '<div class="day-theme">' + escapeHTML(day.theme || '') + '</div>';
     var notesHtml = '';
@@ -1411,18 +1487,19 @@ function reminderBadgeHTML(leadDays) {
     if (notesHtml) {
       html += '<details class="day-notes-details"><summary><span>💡 本日提醒與攻略（' + escapeHTML(noteLabels.join(' · ') || '點擊查看') + '）</span><span class="day-notes-toggle"><span class="open-label">展開 ▾</span><span class="close-label">收合 ▴</span></span></summary><div class="day-notes-body">' + notesHtml + '</div></details>';
     }
-    if (di === 0) html += renderFlightSlot(bookedFlights[0]);
+    if (di === 0) html += renderFlightSlot(outboundFlight);
     daySlots.filter(function (slot) { return slot.period !== 'stay'; }).forEach(function (s) {
       var restaurantSlot = isRestaurantSlot(s);
-      var mapExcluded = isMapExcludedSlot(s);
+      var mapNumber = mapIndex.bySlot.get(s);
+      var mapExcluded = !mapNumber;
       html += '<div class="slot' + (restaurantSlot ? ' slot-restaurant' : '') + '">';
       html += '<div class="period-tag">' + (periodLabel[s.period] || s.period) + '</div>';
-      html += '<div class="slot-name">' + escapeHTML(s.name) + (mapExcluded ? '' : '<button class="map-number" type="button" data-map-number="' + s.mapNumber + '" aria-label="在互動地圖開啟 ' + escapeHTML(s.name) + '">地圖 #' + s.mapNumber + '</button>') + (s.needsBooking ? reminderBadgeHTML(s.leadDays) : '') + '</div>';
+      html += '<div class="slot-name">' + escapeHTML(s.name) + (mapExcluded ? '' : '<button class="map-number" type="button" data-map-number="' + mapNumber.all + '" data-daily-number="' + mapNumber.daily + '" aria-label="在互動地圖開啟 ' + escapeHTML(s.name) + '">地圖 #' + mapNumber.all + '</button>') + (s.needsBooking ? reminderBadgeHTML(s.leadDays) : '') + '</div>';
       html += '<div class="slot-time">' + escapeHTML(s.time) + '</div>';
       var photoUrl = s.kind === 'lodging' ? '' : optimizedPhotoURL(s.photo);
       if (photoUrl && (!featuredPhotoShown || s.showPhoto === true)) {
         html += '<div class="photo-frame' + (s.photoLayout === 'wide' ? ' photo-frame-wide' : s.photoLayout === 'panorama' ? ' photo-frame-panorama' : '') + '"><span class="photo-fallback">' + escapeHTML(s.name) + '</span>'
-          + '<img data-src="' + escapeHTML(photoUrl) + '" alt="' + escapeHTML(s.name) + '" loading="lazy" onerror="this.style.display=\'none\'"></div>';
+          + '<img src="' + escapeHTML(photoUrl) + '" alt="' + escapeHTML(s.name) + '" loading="lazy" decoding="async" onerror="this.style.display=\'none\'"></div>';
         var photoCreditUrl = safeExternalURL(s.photoCreditUrl);
         if (s.photoCredit && photoCreditUrl) {
           html += '<div class="photo-credit"><a href="' + escapeHTML(photoCreditUrl) + '" target="_blank" rel="noopener">' + escapeHTML(s.photoCredit) + '</a></div>';
@@ -1488,23 +1565,34 @@ function reminderBadgeHTML(leadDays) {
       html += '<p class="summary-note">住宿隱私：僅顯示周邊區域，不提供住宿點位或導航；入住資訊請查看私人訂房憑證。</p>';
       html += '</div>';
     });
-    if (di === trip.days.length - 1) html += renderFlightSlot(bookedFlights[bookedFlights.length - 1]);
-    html += '</div>';
-  });
-  dayCardsEl.innerHTML = html;
+    if (di === trip.days.length - 1) html += renderFlightSlot(returnFlight);
+    return html + '</div>';
+  }
 
-  // 地圖頁也能直接切換全程或單日標記。
-  var mapDayTabsEl = document.getElementById('mapDayTabs');
-  [{ id: 'all', label: '全部' }].concat(trip.days.map(function (day, index) {
-    return { id: 'day' + (index + 1), label: 'D' + (index + 1) + ' ' + shortDate(day.date) };
-  })).forEach(function (item) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'tab-btn' + (item.id === 'all' ? ' active' : '');
-    button.dataset.day = item.id;
-    button.textContent = item.label;
-    mapDayTabsEl.appendChild(button);
-  });
+  function ensureDayCard(day, index) {
+    if (dayCards[index]) return;
+    var nextCard = dayCards.slice(index + 1).find(Boolean);
+    if (nextCard) {
+      nextCard.insertAdjacentHTML('beforebegin', renderDayCard(day, index));
+      dayCards[index] = nextCard.previousElementSibling;
+    } else {
+      dayCardsEl.insertAdjacentHTML('beforeend', renderDayCard(day, index));
+      dayCards[index] = dayCardsEl.lastElementChild;
+    }
+  }
+
+  function renderDayTabs(tabsEl, allLabel) {
+    [{ id: 'all', label: allLabel }].concat(trip.days.map(function (day, index) {
+      return { id: 'day' + (index + 1), label: 'D' + (index + 1) + ' ' + shortDate(day.date) };
+    })).forEach(function (item) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tab-btn';
+      button.dataset.day = item.id;
+      button.textContent = item.label;
+      tabsEl.appendChild(button);
+    });
+  }
 
   var lastClickedSlotEl = null;
   var backToSlotBtn = document.getElementById('backToSlotBtn');
@@ -1536,44 +1624,41 @@ function reminderBadgeHTML(leadDays) {
     });
   }
 
-  // Tab 切換（切換時淡入新內容），抽成可重用函數供快速導覽列直接呼叫
   function selectDay(day) {
-    var activeDay = dayTabsEl.querySelector('.tab-btn.active');
-    if (!activeDay || activeDay.dataset.day !== day) {
+    if (day !== 'all' && !mapIndex.byDay[day]) return;
+    if (selectedMapDay !== day) {
+      queuedMapPoint = null;
       dayCardsEl.querySelectorAll('.day-notes-details[open]').forEach(function (details) {
         details.open = false;
       });
     }
-    document.querySelectorAll('#dayTabs .tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.day === day); });
-    document.querySelectorAll('#mapDayTabs .tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.day === day); });
-    centerActiveDayTabs();
-    document.querySelectorAll('.day-card').forEach(function (card) {
+    selectedMapDay = day;
+    if (day === 'all') trip.days.forEach(ensureDayCard);
+    else {
+      var index = Number(day.slice(3)) - 1;
+      ensureDayCard(trip.days[index], index);
+    }
+    [dayTabsEl, mapDayTabsEl].forEach(function (tabsEl) {
+      tabsEl.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.day === day); });
+    });
+    dayCards.forEach(function (card) {
       var willShow = day === 'all' || card.dataset.day === day;
       card.classList.toggle('show', willShow);
       if (willShow) {
-        card.querySelectorAll('img[data-src]').forEach(function (image) {
-          image.src = image.dataset.src;
-          image.removeAttribute('data-src');
+        card.querySelectorAll('.map-number').forEach(function (label) {
+          var number = day === 'all' ? label.dataset.mapNumber : label.dataset.dailyNumber;
+          var text = '地圖 #' + number;
+          if (label.textContent !== text) label.textContent = text;
         });
-      }
-      if (willShow) {
-        card.classList.remove('animate__fadeIn');
-        void card.offsetWidth;
-        card.classList.add('animate__animated', 'animate__fadeIn');
       }
     });
     if (lastClickedSlotEl && !lastClickedSlotEl.closest('.day-card.show')) {
       backToSlotBtn.hidden = true;
     }
-    var numberLabels = day === 'all'
-      ? document.querySelectorAll('.map-number')
-      : document.querySelectorAll('.day-card.show .map-number');
-    numberLabels.forEach(function (label, index) {
-      var displayNumber = day === 'all' ? Number(label.dataset.mapNumber) : index + 1;
-      label.dataset.displayNumber = displayNumber;
-      label.textContent = '地圖 #' + displayNumber;
-    });
-    updateTravelMap(day);
+    var points = day === 'all' ? mapIndex.all : mapIndex.byDay[day];
+    mapStateEl.textContent = (day === 'all' ? '全行程' : 'Day ' + day.slice(3)) + ' · ' + points.length + ' 個標記';
+    centerActiveDayTabs();
+    refreshTravelMap();
   }
   document.getElementById('dayTabs').addEventListener('click', function (e) {
     var btn = e.target.closest('.tab-btn');
@@ -1598,10 +1683,14 @@ function reminderBadgeHTML(leadDays) {
     lastClickedSlotEl = mapButton.closest('.slot');
     backToSlotBtn.hidden = !lastClickedSlotEl;
     document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.setTimeout(function () {
-      travelMap.invalidateSize();
-      travelMap.openTravelPoint(Number(mapButton.dataset.displayNumber || mapButton.dataset.mapNumber));
-    }, 450);
+    queuedMapPoint = Number(selectedMapDay === 'all' ? mapButton.dataset.mapNumber : mapButton.dataset.dailyNumber);
+    refreshTravelMap();
+  });
+  mapContainer.addEventListener('click', function (e) {
+    if (e.target.closest('[data-retry-map]')) ensureTravelMap();
+  });
+  window.addEventListener('online', function () {
+    if (activeView === 'schedule' && mapLoadState === 'failed') ensureTravelMap();
   });
   backToSlotBtn.addEventListener('click', function () {
     if (!lastClickedSlotEl || !lastClickedSlotEl.isConnected || !lastClickedSlotEl.closest('.day-card.show')) return;
@@ -1610,9 +1699,8 @@ function reminderBadgeHTML(leadDays) {
     window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
     lastScrollY = window.scrollY;
     lastClickedSlotEl.classList.add('slot-return-highlight');
-    window.setTimeout(function () {
-      if (lastClickedSlotEl) lastClickedSlotEl.classList.remove('slot-return-highlight');
-    }, 1200);
+    var highlightedSlot = lastClickedSlotEl;
+    window.setTimeout(function () { highlightedSlot.classList.remove('slot-return-highlight'); }, 1200);
   });
   function scrollToMoreSection(targetId) {
     var targetSection = document.getElementById(targetId);
@@ -1630,8 +1718,8 @@ function reminderBadgeHTML(leadDays) {
     scrollToMoreSection(btn.dataset.moreTarget);
   });
 
-  function currentTripState() {
-    var today = tripClock(new Date()).date;
+  function currentTripState(today) {
+    today = today || tripClock(new Date()).date;
     var firstDate = trip.days[0].date;
     var lastDate = trip.days[trip.days.length - 1].date;
     var exactIndex = trip.days.findIndex(function (day) { return day.date === today; });
@@ -1643,15 +1731,52 @@ function reminderBadgeHTML(leadDays) {
   }
 
   var homeRenderKey = '';
+  var countdownDate;
+  var tripEndDate = trip.days[trip.days.length - 1].date;
+
+  function calendarDaysBetween(start, end) {
+    return (Date.parse(end) - Date.parse(start)) / 86400000;
+  }
+
+  function renderTripCountdown(today) {
+    if (countdownDate === today) return;
+    countdownDate = today;
+    var days = calendarDaysBetween(trip.startDate, today);
+    var nights = calendarDaysBetween(trip.startDate, tripEndDate);
+    document.getElementById('tripLength').textContent = (nights + 1) + ' 天 ' + nights + ' 夜';
+    var message = document.getElementById('tripCountdown');
+    if (days < 0) message.innerHTML = '距離出發還有 <strong>' + (-days) + '</strong> 天';
+    else if (days === 0) message.textContent = '今天出發';
+    else if (days <= nights) message.innerHTML = '旅程進行中・第 <strong>' + (days + 1) + '</strong> 天';
+    else message.textContent = '旅程已結束';
+    var departureAirport = outboundFlight ? ' ' + outboundFlight.departure.airport : '';
+    document.getElementById('countdownCaption').textContent = days <= 0
+      ? trip.startDate.replace(/-/g, '/') + departureAirport + ' 出發・依日本日期計算'
+      : trip.startDate.replace(/-/g, '/') + ' – ' + tripEndDate.replace(/-/g, '/');
+  }
+
+  function renderHomeFlights() {
+    var flights = [outboundFlight, returnFlight].filter(Boolean);
+    document.getElementById('homeFlights').hidden = !flights.length;
+    document.getElementById('flightCards').innerHTML = flights.map(function (flight) {
+      var from = flight.departure;
+      var to = flight.arrival;
+      return '<article class="flight-card' + (flight.direction === 'return' ? ' return' : '') + '">'
+        + '<div class="travel-card-top"><h3>' + flightDirection(flight) + '</h3><span class="flight-date"><time datetime="'
+        + escapeHTML(flight.date) + '">' + escapeHTML(flight.date.replace(/-/g, '/')) + '</time> ・ ' + escapeHTML(flight.airline + ' ' + flight.code) + '</span></div>'
+        + '<p class="flight-route"><span aria-hidden="true">✈ </span>' + escapeHTML(from.airport) + ' → ' + escapeHTML(to.airport) + '</p>'
+        + '<p class="flight-times"><span>' + escapeHTML(from.time + ' 起飛（' + from.localTimeLabel + '）') + '</span> → <span>'
+        + escapeHTML(to.time + ' 抵達（' + to.localTimeLabel + '）') + '</span></p></article>';
+    }).join('');
+  }
 
   function homeTimelineSlots(dayIndex) {
     var timelineSlots = (trip.days[dayIndex].slots || []).slice();
-    var homeFlights = ((trip.flights || {}).booked || []);
-    if (dayIndex === 0 && homeFlights[0]) {
-      timelineSlots.unshift({ name: homeFlights[0].label, time: homeFlights[0].time, period: 'flight' });
+    if (dayIndex === 0 && outboundFlight) {
+      timelineSlots.unshift({ name: flightLabel(outboundFlight), time: flightSummary(outboundFlight), period: 'flight' });
     }
-    if (dayIndex === trip.days.length - 1 && homeFlights.length) {
-      timelineSlots.push({ name: homeFlights[homeFlights.length - 1].label, time: homeFlights[homeFlights.length - 1].time, period: 'flight' });
+    if (dayIndex === trip.days.length - 1 && returnFlight) {
+      timelineSlots.push({ name: flightLabel(returnFlight), time: flightSummary(returnFlight), period: 'flight' });
     }
     return timelineSlots;
   }
@@ -1666,13 +1791,14 @@ function reminderBadgeHTML(leadDays) {
   }
 
   function refreshHomeClock() {
-    var state = currentTripState();
-    if (homeRenderKey !== state.mode + ':' + state.dayIndex) renderHome(true);
+    var today = tripClock(new Date()).date;
+    renderTripCountdown(today);
+    var state = currentTripState(today);
+    if (homeRenderKey !== state.mode + ':' + state.dayIndex) renderHome(state);
     else renderHomeNext(state);
   }
 
-  function renderHome(preserveSelection) {
-    var state = currentTripState();
+  function renderHome(state) {
     homeRenderKey = state.mode + ':' + state.dayIndex;
     var day = trip.days[state.dayIndex];
     var slots = day.slots || [];
@@ -1700,29 +1826,39 @@ function reminderBadgeHTML(leadDays) {
     document.getElementById('homeTimeline').innerHTML = timelineSlots.slice(0, 4).map(function (slot, idx) {
       return '<div class="mini-stop mini-stop-action" role="button" tabindex="0" data-open-view="schedule" data-select-day="' + targetDayId + '" data-slot-index="' + idx + '"><div class="mini-time">' + escapeHTML(startTime(slot.time)) + '</div><div class="mini-name">' + escapeHTML(slot.name) + '</div></div>';
     }).join('');
-    if (!preserveSelection) selectDay(targetDayId);
   }
 
-  function switchView(view) {
+  var moreRendered = false;
+  function switchView(view, day) {
     if (view === 'home') refreshHomeClock();
+    if (view === 'more' && !moreRendered) {
+      renderMore();
+      moreRendered = true;
+    }
     document.body.classList.remove('nav-hidden');
     document.body.classList.remove('header-hidden');
     document.body.classList.toggle('home-active', view === 'home');
-    updateHeaderHeight();
     document.querySelectorAll('.app-view').forEach(function (section) {
       section.classList.toggle('active', section.dataset.view === view);
     });
     document.querySelectorAll('.nav-btn').forEach(function (button) {
       button.classList.toggle('active', button.dataset.viewTarget === view);
     });
+    if (activeView !== view) queuedMapPoint = null;
+    activeView = view;
+    updateHeaderHeight();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    lastScrollY = window.scrollY;
     if (view === 'schedule') {
-      centerActiveDayTabs();
-      window.setTimeout(function () {
-        travelMap.invalidateSize();
-        updateTravelMap(document.querySelector('#mapDayTabs .active').dataset.day);
-      }, 50);
+      if (!mapIndex) {
+        mapIndex = buildMapIndex();
+        renderDayTabs(dayTabsEl, '全行程');
+        renderDayTabs(mapDayTabsEl, '全部');
+        if (!day) day = 'day' + (currentTripState().dayIndex + 1);
+      }
+      selectDay(day || selectedMapDay);
+      if (mapLoadState === 'idle') ensureTravelMap();
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   document.querySelector('.bottom-nav').addEventListener('click', function (e) {
@@ -1760,16 +1896,13 @@ function reminderBadgeHTML(leadDays) {
     document.body.classList.remove('nav-hidden');
   });
   function handleOpenViewTrigger(trigger) {
-    switchView(trigger.dataset.openView);
-    if (trigger.dataset.selectDay) selectDay(trigger.dataset.selectDay);
+    switchView(trigger.dataset.openView, trigger.dataset.selectDay);
     if (trigger.dataset.scrollTarget) {
       if (trigger.dataset.openView === 'more') {
         scrollToMoreSection(trigger.dataset.scrollTarget);
       } else {
-        window.setTimeout(function () {
-          var targetEl = document.getElementById(trigger.dataset.scrollTarget);
-          if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 100);
+        var targetEl = document.getElementById(trigger.dataset.scrollTarget);
+        if (targetEl) targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
       }
     } else if (trigger.dataset.scrollSlot === 'stay') {
       var stayEl = dayCardsEl.querySelector('.day-card.show .slot-stay');
@@ -1844,7 +1977,7 @@ function reminderBadgeHTML(leadDays) {
     applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
   });
 
-  renderHome();
+  renderAppHeader();
   window.setInterval(function () {
     if (!document.hidden) refreshHomeClock();
   }, 60000);
