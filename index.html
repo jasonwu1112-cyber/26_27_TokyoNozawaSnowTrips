@@ -163,17 +163,10 @@
   .photo-frame-panorama{max-height:none;aspect-ratio:3/1;}
   .photo-credit{margin:-.2rem 0 .45rem;color:var(--text-dim);font-size:.65rem;line-height:1.4;}
   .photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
-  .slot .review{color:var(--text-dim);font-size:.78rem;margin:.4rem 0;}
-  .review-details{margin:.4rem 0;color:var(--text-dim);font-size:.78rem;}
-  .review-details summary{list-style:none;cursor:pointer;}
-  .review-details summary::-webkit-details-marker{display:none;}
-  .review-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;}
-  .review-toggle{display:inline-block;margin-top:.35rem;color:var(--accent);font-size:.72rem;font-weight:700;}
-  .review-toggle .close-label{display:none;}
-  .review-details[open] .review-preview{display:none;}
-  .review-details[open] .open-label{display:none;}
-  .review-details[open] .close-label{display:inline;}
-  .review-full{margin-top:.25rem;}
+  .slot .review{position:relative;color:var(--text-dim);font-size:.78rem;line-height:1.5;margin:.4rem 0;}
+  .review-full{display:block;width:100%;}
+  .review.is-collapsible:not(.is-expanded) .review-full{position:absolute;visibility:hidden;pointer-events:none;}
+  .review-toggle{min-height:40px;padding:.2rem .25rem;border:0;background:none;color:var(--accent);font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;}
   .meta-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0;}
   .meta-tags span{font-size:.68rem;background:rgba(148,163,184,.12);border:1px solid var(--border);border-radius:999px;padding:.15rem .5rem;color:var(--text-dim);}
   .dining-item{border-left:3px solid var(--accent2);padding:.5rem .7rem;background:rgba(251,191,36,.05);border-radius:0 10px 10px 0;margin-bottom:.5rem;font-size:.82rem;}
@@ -269,6 +262,24 @@
   .theme-toggle{position:fixed;z-index:70;top:max(.75rem,env(safe-area-inset-top));right:1rem;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:rgba(8,17,31,.78);color:#fff;font-size:1.05rem;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .24s ease,opacity .2s ease;}
   body.home-active .theme-toggle{right:auto;left:1rem;}
   body.header-hidden:not(.home-active) .theme-toggle{transform:translateY(calc(-100% - 1rem));opacity:0;pointer-events:none;}
+  .smart-search{position:fixed;z-index:71;top:calc(max(.75rem,env(safe-area-inset-top)) + 3.15rem);right:1rem;width:145px;transition:transform .24s ease,opacity .2s ease;}
+  body.home-active .smart-search{display:none;}
+  body.header-hidden:not(.home-active) .smart-search{transform:translateY(calc(-100% - 5rem));opacity:0;pointer-events:none;}
+  .smart-search-field{position:relative;display:block;}
+  .smart-search-icon{position:absolute;left:.5rem;top:50%;transform:translateY(-50%);color:var(--accent);font-size:.9rem;line-height:1;pointer-events:none;}
+  .smart-search-input{width:100%;min-height:36px;padding:.35rem .5rem .35rem 1.65rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-card-solid);color:var(--text);font:inherit;font-size:.7rem;box-shadow:0 5px 16px rgba(0,0,0,.16);}
+  .smart-search-input::placeholder{color:var(--text-dim);opacity:1;}
+  .smart-search-input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .smart-search-status{position:absolute;top:calc(100% + .35rem);right:0;width:min(320px,calc(100vw - 2rem));margin:0;padding:.45rem .6rem;border:1px solid var(--border);border-radius:9px;background:var(--bg-card-solid);color:var(--text-dim);font-size:.68rem;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+  .smart-search-results{position:absolute;top:calc(100% + .35rem);right:0;width:min(320px,calc(100vw - 2rem));max-height:min(55vh,420px);overflow:auto;padding:.3rem;border:1px solid var(--border);border-radius:11px;background:var(--bg-card-solid);box-shadow:0 10px 28px rgba(0,0,0,.26);}
+  .smart-search-status[hidden],.smart-search-results[hidden]{display:none;}
+  .smart-search-result{display:block;width:100%;margin:.2rem 0;padding:.5rem .55rem;border:1px solid transparent;border-radius:8px;background:rgba(148,163,184,.07);color:var(--text);text-align:left;font:inherit;cursor:pointer;}
+  .smart-search-result:hover,.smart-search-result:focus-visible{border-color:var(--accent);background:rgba(56,189,248,.1);}
+  .smart-search-result strong,.smart-search-result span{display:block;}
+  .smart-search-result strong{font-size:.76rem;}
+  .smart-search-result span{margin-top:.12rem;color:var(--text-dim);font-size:.66rem;line-height:1.4;}
+  html[data-theme="light"] .smart-search-input,html[data-theme="light"] .smart-search-results,html[data-theme="light"] .smart-search-status{background:#fff;}
+  @media(max-width:380px){.smart-search{width:clamp(82px,30vw,112px)}.smart-search-input{font-size:.65rem;padding-left:1.45rem}.smart-search-icon{left:.42rem}}
   @media (min-width:768px){
     .app-wrap{max-width:960px;}
     .card{padding:1.5rem 1.7rem;}
@@ -317,6 +328,14 @@
 </head>
 <body>
 <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換為暗色主題" title="切換為暗色主題"><span aria-hidden="true">☾</span></button>
+<div class="smart-search" id="smartSearch">
+  <label class="smart-search-field" for="smartSearchInput">
+    <span class="smart-search-icon" aria-hidden="true">⌕</span>
+    <input class="smart-search-input" id="smartSearchInput" type="search" autocomplete="off" aria-label="搜尋行程、交通、退稅與溫泉資訊" aria-controls="smartSearchResults" aria-autocomplete="list" aria-expanded="false" placeholder="Smart Search">
+  </label>
+  <div class="smart-search-status" id="smartSearchStatus" role="status" hidden></div>
+  <div class="smart-search-results" id="smartSearchResults" role="listbox" aria-label="搜尋結果" hidden></div>
+</div>
 <header class="hero">
 <div class="app-wrap">
     <div class="tag">❄️ 跨年滑雪與觀光全攻略</div>
@@ -445,7 +464,7 @@
 {
   "title": "東京＆野澤溫泉 10 天 9 夜跨年滑雪之旅",
   "startDate": "2026-12-26",
-  "lastModified": "2026-12-04",
+  "lastModified": "2026-12-07",
   "colorScheme": "雪夜冰藍．跨年金",
   "coverPhoto": "https://upload.wikimedia.org/wikipedia/commons/6/66/Kenashi-yama_Mountain_observed_from_Nozawa-onsen_in_winter.jpg",
   "coverTitle": "東京 × 野澤溫泉",
@@ -501,7 +520,7 @@
     "江之島慢遊｜車站與島口之間搭計程車，島內以短距離移動與休息為主；Escar 僅供上行，下山仍有階梯，無法確認短距離返程時就不安排上山。",
     "滑雪與雙軌準備｜本次滑雪集中於 12/28 下午、12/29 全日與 12/31（含大晦日夜滑機會），12/30 改赴野猿公苑、1/1 改赴長野善光寺；Sports Thanx 長坂店兩筆單板套組已預約，詳見更多；雪票另依實際滑雪天數安排。",
     "孕婦旅途安全｜懷孕約 5 個月同行者請穿高筒防滑雪靴並備妥簡易冰爪；野猿公苑與溫泉街雪道不趕路、視狀況局部搭計程車減少吹風候車。野澤外湯水溫極高（多為 42–48°C）且地面濕滑，孕婦不建議浸泡高溫公共外湯。防滑裝備與替代行程不是安全保證，孕期及個人健康風險請諮詢合格醫療專業人員。",
-    "村內晚餐｜Day 3–7 依 Nozawa Holidays 當地餐飲指南安排；店家常有固定休息日，請提早訂位，尤其 12/31～1/1 要再次核對訂位頁或營業公告。",
+    "村內晚餐｜12/29 和牛亭 17:30 已預約；其他晚餐仍須確認訂位及店家營業日，尤其 12/31～1/1 要再次核對訂位頁或營業公告。",
     "外湯禮儀｜野澤溫泉外湯由當地居民自主管理；入湯請投香油錢、保持安靜，並遵守現場清潔與使用規則。",
     "跨年與初詣｜12/31～1/3 部分商店、餐廳休息或提前打烊；寺廟／神社初詣人潮多，用餐與參拜都要保留候位、排隊及交通緩衝。",
     "住宿隱私｜三間住宿只顯示公共地標／車站周邊區域，不提供真實名稱、地址、座標、導航或付款資訊；入住與入境申報請使用私人訂房憑證。",
@@ -607,7 +626,7 @@
     ]
   },
   "reminders": [
-    { "item": "野澤溫泉 12/28–1/1 晚餐：優先店家訂位並確認跨年營業日", "leadDays": 21 },
+    { "item": "野澤溫泉其餘晚餐（12/28、12/30–1/1）：確認訂位與跨年營業日；12/29 和牛亭已預約", "leadDays": 21 },
     { "item": "2026/12/10 10:00（日本時間）搶 2027/1/3 三鷹之森吉卜力美術館指定入場券；先核對開館日", "leadDays": 16 }
   ],
   "days": [
@@ -630,8 +649,9 @@
         ]
       },
       "slots": [
-        { "period": "evening", "name": "成田機場入境", "time": "18:45–20:30", "lat": 35.7719, "lng": 140.3929, "review": "18:45 抵達成田第二航廈，備好本人護照與 Visit Japan Web 入境／海關 QR，依現場指引辦理入境及海關手續、領行李，再至 JR 空港第２ビル站購買 N’EX 車票；出關時間依當日狀況。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "成田機場 → 四谷三丁目站周邊住宿 Check-in", "time": "20:30–22:45", "review": "從 JR 空港第２ビル站搭 N’EX 至東京站，轉東京 Metro 丸之內線往新宿方向到四谷三丁目站，再依私人訂房憑證前往住宿辦理入住。可參考 20:47 N’EX 52 號，但入境與候車時間不保證，詳細步驟見本日交通攻略；若趕不上則查後續車次並通知住宿晚到。", "transport": { "mode": "N’EX／東京 Metro", "fare": "N’EX 乘車券與特急券、地鐵票價依購票時顯示", "duration": "含候車、轉乘與入住預留約 2 小時 15 分" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "成田機場入境", "time": "18:45–20:30", "lat": 35.7719, "lng": 140.3929, "reviewSummary": "入境成田後完成海關手續，並前往車站購買 N’EX 車票。", "review": "18:45 抵達成田第二航廈，備好本人護照與 Visit Japan Web 入境／海關 QR，依現場指引辦理入境及海關手續、領行李，再至 JR 空港第２ビル站購買 N’EX 車票；出關時間依當日狀況。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "東京站（N’EX 轉乘）", "time": "20:30–22:45（總預留）", "lat": 35.681236, "lng": 139.767125, "locationNote": "地圖為東京站概略位置，非 N’EX 月台或地鐵入口；依站內標示轉乘。", "locationSource": "https://www.jreast.co.jp/estation/station/info.aspx?StationCd=1039", "reviewSummary": "搭 N’EX 到東京站轉丸之內線，實際班次與入住時間仍須確認。", "review": "20:30–22:45 是機場出發至住宿入住的總預留，不是東京站到站時間。從 JR 空港第２ビル站搭 N’EX 至東京站，再依站內標示轉丸之內線往新宿方向。N’EX 52 號 20:47 出發、21:43 抵東京僅供參考，尚未訂票；入境與候車可能延誤，趕不上則查後續車次並通知住宿晚到。", "transport": { "mode": "N’EX／東京 Metro", "fare": "N’EX 乘車券與特急券、地鐵票價依購票時顯示", "duration": "含候車、轉乘與入住預留約 2 小時 15 分" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "東京 Metro 四谷三丁目站（丸之內線）", "time": "下車站，依實際班次", "lat": 35.68796, "lng": 139.720227, "locationNote": "地圖為四谷三丁目站概略位置，非指定出口或住宿位置。", "locationSource": "https://en.wikipedia.org/wiki/Yotsuya-sanch%C5%8Dme_Station", "reviewSummary": "於四谷三丁目站下車後，依私人訂房憑證辦理入住。", "review": "搭丸之內線至四谷三丁目站下車，再依私人訂房憑證前往住宿辦理入住；車站是公共地點，並非住宿入口。此站與入住均含於 20:30–22:45 總預留內，實際抵達時間依班次與轉乘狀況而定。", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：四谷三丁目站周邊住宿", "time": "22:45 後", "review": "入住後休息，準備隔日行程；晚到或實際位置請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
     },
@@ -659,24 +679,24 @@
         ]
       },
       "slots": [
-        { "period": "morning", "kind": "restaurant", "showOnMap": false, "name": "新宿早餐", "time": "08:00–09:00", "lat": 35.690921, "lng": 139.700258, "review": "在新宿站周邊吃早餐，餐後前往小田急線搭車。", "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "新宿 → 片瀨江之島", "time": "09:00–10:30", "lat": 35.308873, "lng": 139.483502, "review": "小田急新宿站出發，搭往藤澤方向列車，依車次在藤澤或相模大野轉往片瀨江之島；詳細步驟見本日交通攻略。", "transport": { "mode": "小田急線", "fare": "依當日車次與票種", "duration": "預留約 90 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "片瀨江之島站 → 江之島島口", "time": "10:30–11:00", "lat": 35.3021, "lng": 139.4810, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Enoshima_panorama.jpg/1280px-Enoshima_panorama.jpg", "photoLayout": "wide", "photoCredit": "江之島海岸全景參考圖 / kallerna / CC BY-SA 3.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Enoshima_panorama.jpg", "review": "在車站外搭計程車經江之島大橋到島口仲見世通附近可停車處，避免步行過橋；下車後確認到餐廳的短距離路線。", "transport": { "mode": "計程車", "fare": "依跳錶及路況", "duration": "預留約 30 分鐘含候車與塞車" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "kind": "restaurant", "showOnMap": true, "name": "午餐：海鮮丼 とびっちょ", "time": "11:00–11:55", "lat": 35.3019162, "lng": 139.4808719, "review": "過橋後先在島口的とびっちょ吃海鮮丼，預留候位與用餐時間；週日若排隊超過預留時段，後續各店縮短為踩點，別擠掉返程緩衝。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "最中冰淇淋 井上總本舗", "time": "11:55–12:10", "lat": 35.3017644, "lng": 139.480766, "review": "在島口附近買最中冰淇淋當飯後點心；依現場路況與體力短距離移動，若需連續步行達 15 分鐘就跳過。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "あさひ本店（Asahi Honten）章魚仙貝・分店擇一", "time": "12:10–12:25", "lat": 35.3009385, "lng": 139.480545, "review": "地圖為仲見世本店；確認步行短於 15 分鐘且候位可接受時買一份。本店未吃到且選擇上山時，才考慮頂上店；兩店只選一次。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "島口休息／可選 Escar 上山", "time": "12:25–12:50", "lat": 35.300414, "lng": 139.480344, "review": "預設留在島口休息。若想上山，先向現場確認下山階梯路線、實際步行時間短於 15 分鐘且體力能負荷，才搭 Escar；無下行服務，也不能假設計程車可到山頂。不符合就取消上山。", "openingHours": "營業時間以當日官方公告為準", "ticketPrice": "搭乘另計，請以現場公告為準", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "島口休息／可選江島神社或展望區", "time": "12:50–13:40", "lat": 35.300486, "lng": 139.479541, "review": "預設在島口休息；僅在已確認下山條件且選擇上山時，擇一短訪江島神社或 Sea Candle 展望區（可能另需門票）。地圖標記為神社位置，非島口休息處；途中若步行將達 15 分鐘就縮短或放棄。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "彈性休息／可選頂上店", "time": "13:40–14:00", "lat": 35.300486, "lng": 139.479541, "review": "預設在島口休息；若已上山且未在本店吃仙貝，才視營業、隊伍和短距離步行條件考慮頂上店，不是必到。地圖僅為神社周邊參考，非頂上店或島口休息處。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "島口休息與確認接送", "time": "14:00–14:45", "lat": 35.3021, "lng": 139.4810, "review": "預設在島口坐著休息，並請店家協助確認到後續店家與回車站的計程車上下車點。若選擇上山，依事先確認的短於 15 分鐘下山路線回到可上車處；階梯濕滑或體力不合時勿勉強。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "ウニの家 uniRA 江の島本店（彈性）", "time": "14:45–15:25", "lat": 35.2997098, "lng": 139.4815727, "review": "可安排計程車前往，先向司機確認店家附近實際可上下車處及剩餘步行時間；若需連續走 15 分鐘以上、無法叫車或排隊過久就跳過，留在島口休息。已吃午餐，不必再吃完整一餐。", "transport": { "mode": "計程車", "fare": "依跳錶及路況", "duration": "時間視候車與路況" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "Amaterasu Brewery（彈性）", "time": "15:25–16:05", "lat": 35.3001283, "lng": 139.481654, "review": "由 uniRA 前往前確認路線及步行時間短於 15 分鐘；若不合適，先確認計程車可達的上下車處，否則跳過。若未去 uniRA，也先確認車輛與步行條件。飲品與入內方式依現場公告，未滿日本法定飲酒年齡勿飲酒。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "name": "江之島 → 片瀨江之島站", "time": "16:05–16:50", "lat": 35.308873, "lng": 139.483502, "review": "提前請店家協助叫車或預約，在確認可上車處搭計程車過橋回片瀨江之島站，不走回車站。若無車，確認到島上「江ノ島」巴士站的步行短於 15 分鐘及往藤澤站的班次，搭公車至藤澤轉小田急；班次不合時請店家協助另叫車。", "transport": { "mode": "計程車／江之電巴士", "fare": "依跳錶或當日票價", "duration": "預留約 45 分鐘；含候車及路況" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "name": "江之島 → 新宿", "time": "約 17:00–18:40", "lat": 35.308873, "lng": 139.483502, "review": "從片瀨江之島站搭車返新宿，視班次在藤澤等站轉乘；若前一段改搭公車至藤澤，則從藤澤搭小田急返新宿並重新確認時間。抵達時間為估算，不是已確認車次。", "transport": { "mode": "小田急線", "fare": "依當日車次與票種", "duration": "預留約 100 分鐘（含候車／轉乘）" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "name": "新宿 → 東京站（可選賞燈）", "time": "18:40–19:15", "lat": 35.681236, "lng": 139.767125, "review": "若返程順利且體力許可，從新宿轉東京 Metro 丸之內線至東京站，預留轉乘、候車及出站時間；若延誤或疲累，跳過賞燈，在新宿或住宿附近晚餐後直接休息。", "transport": { "mode": "東京 Metro 丸之內線", "fare": "依當日票價", "duration": "預留約 35 分鐘含轉乘與出站" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "name": "丸之內仲通冬季點燈（可跳過）", "time": "19:15–19:35", "lat": 35.681236, "lng": 139.767125, "photo": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Marunouchi_Illumination_2022_%2852646781419%29.jpg", "showPhoto": true, "photoLayout": "wide", "photoCredit": "參考圖（2022，裁切顯示）：Dick Thomas Johnson／CC BY 2.0", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Marunouchi_Illumination_2022_(52646781419).jpg", "locationNote": "地圖為東京站概略位置，非點燈範圍或指定觀景入口。", "locationSource": "https://illumi.walkerplus.com/detail/ar0313e17371/", "review": "從東京站丸之內側往仲通附近短暫賞燈、拍照，視體力停留約 15–20 分鐘，不必走完整段；含出站及返程均避免連續步行達 15 分鐘，路程不合就搭計程車或跳過。2026 年行幸通點燈僅至 12/25，12/27 不列入；若返程延誤或疲累就跳過。點燈資訊於 2026/11/14 核對，出發前再確認。", "openingHours": "2026/11/12–2027/2/14；12 月 16:00–24:00（預定，部分區域可能不同）", "ticketPrice": "免費", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "2026 年活動資訊", "url": "https://illumi.walkerplus.com/detail/ar0313e17371/" } },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：丸之內／新宿周邊彈性用餐", "time": "19:35–20:25", "lat": 35.681236, "lng": 139.767125, "review": "有賞燈時在東京站／丸之內附近簡單用餐；若跳過賞燈，改在新宿站或住宿附近用餐。依食量與店家營業彈性調整，勿為排隊耽誤休息。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "東京站／新宿 → 四谷三丁目站周邊住宿", "time": "20:25–21:10", "review": "若在丸之內用餐，從東京站搭丸之內線往新宿方向至四谷三丁目；若略過賞燈並在新宿用餐，可由新宿搭丸之內線往池袋方向至四谷三丁目。含候車、出站及住宿移動預留時間，實際入口依私人訂房憑證。", "transport": { "mode": "東京 Metro 丸之內線／步行", "fare": "依當日票價", "duration": "預留約 45 分鐘" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "kind": "restaurant", "showOnMap": false, "name": "新宿早餐", "time": "08:00–09:00", "lat": 35.690921, "lng": 139.700258, "reviewSummary": "在新宿站附近吃早餐後前往小田急線。", "review": "在新宿站周邊吃早餐，餐後前往小田急線搭車。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "新宿 → 片瀨江之島", "time": "09:00–10:30", "lat": 35.308873, "lng": 139.483502, "reviewSummary": "從新宿搭小田急往片瀨江之島，依車次轉乘。", "review": "小田急新宿站出發，搭往藤澤方向列車，依車次在藤澤或相模大野轉往片瀨江之島；詳細步驟見本日交通攻略。", "transport": { "mode": "小田急線", "fare": "依當日車次與票種", "duration": "預留約 90 分鐘" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "片瀨江之島站 → 江之島島口", "time": "10:30–11:00", "lat": 35.3021, "lng": 139.4810, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Enoshima_panorama.jpg/1280px-Enoshima_panorama.jpg", "photoLayout": "wide", "photoCredit": "江之島海岸全景參考圖 / kallerna / CC BY-SA 3.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Enoshima_panorama.jpg", "reviewSummary": "搭計程車過橋至江之島島口，確認下車後的短距離路線。", "review": "在車站外搭計程車經江之島大橋到島口仲見世通附近可停車處，避免步行過橋；下車後確認到餐廳的短距離路線。", "transport": { "mode": "計程車", "fare": "依跳錶及路況", "duration": "預留約 30 分鐘含候車與塞車" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "kind": "restaurant", "showOnMap": true, "name": "午餐：海鮮丼 とびっちょ", "time": "11:00–11:55", "lat": 35.3019162, "lng": 139.4808719, "reviewSummary": "在島口吃海鮮丼，排隊過久時縮短後續安排。", "review": "過橋後先在島口的とびっちょ吃海鮮丼，預留候位與用餐時間；週日若排隊超過預留時段，後續各店縮短為踩點，別擠掉返程緩衝。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "最中冰淇淋 井上總本舗", "time": "11:55–12:10", "lat": 35.3017644, "lng": 139.480766, "reviewSummary": "視路況與體力在島口買最中冰淇淋，步行過長就跳過。", "review": "在島口附近買最中冰淇淋當飯後點心；依現場路況與體力短距離移動，若需連續步行達 15 分鐘就跳過。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "あさひ本店（Asahi Honten）章魚仙貝・分店擇一", "time": "12:10–12:25", "lat": 35.3009385, "lng": 139.480545, "reviewSummary": "在步行與候位條件許可下吃章魚仙貝，兩家分店只選一次。", "review": "地圖為仲見世本店；確認步行短於 15 分鐘且候位可接受時買一份。本店未吃到且選擇上山時，才考慮頂上店；兩店只選一次。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "島口休息／可選 Escar 上山", "time": "12:25–12:50", "lat": 35.300414, "lng": 139.480344, "reviewSummary": "預設留在島口，確認下山路線與體力可行才搭 Escar 上山。", "review": "預設留在島口休息。若想上山，先向現場確認下山階梯路線、實際步行時間短於 15 分鐘且體力能負荷，才搭 Escar；無下行服務，也不能假設計程車可到山頂。不符合就取消上山。", "openingHours": "營業時間以當日官方公告為準", "ticketPrice": "搭乘另計，請以現場公告為準", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "島口休息／可選江島神社或展望區", "time": "12:50–13:40", "lat": 35.300486, "lng": 139.479541, "reviewSummary": "預設島口休息，符合下山條件且上山時可擇一短訪景點。", "review": "預設在島口休息；僅在已確認下山條件且選擇上山時，擇一短訪江島神社或 Sea Candle 展望區（可能另需門票）。地圖標記為神社位置，非島口休息處；途中若步行將達 15 分鐘就縮短或放棄。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "彈性休息／可選頂上店", "time": "13:40–14:00", "lat": 35.300486, "lng": 139.479541, "reviewSummary": "預設在島口休息，已上山且未吃仙貝時才考慮頂上店。", "review": "預設在島口休息；若已上山且未在本店吃仙貝，才視營業、隊伍和短距離步行條件考慮頂上店，不是必到。地圖僅為神社周邊參考，非頂上店或島口休息處。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "島口休息與確認接送", "time": "14:00–14:45", "lat": 35.3021, "lng": 139.4810, "reviewSummary": "在島口休息並確認接送點，上山者須先確認安全下山方式。", "review": "預設在島口坐著休息，並請店家協助確認到後續店家與回車站的計程車上下車點。若選擇上山，依事先確認的短於 15 分鐘下山路線回到可上車處；階梯濕滑或體力不合時勿勉強。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "ウニの家 uniRA 江の島本店（彈性）", "time": "14:45–15:25", "lat": 35.2997098, "lng": 139.4815727, "reviewSummary": "先確認計程車及短距離步行條件，不合適就跳過 uniRA。", "review": "可安排計程車前往，先向司機確認店家附近實際可上下車處及剩餘步行時間；若需連續走 15 分鐘以上、無法叫車或排隊過久就跳過，留在島口休息。已吃午餐，不必再吃完整一餐。", "transport": { "mode": "計程車", "fare": "依跳錶及路況", "duration": "時間視候車與路況" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "Amaterasu Brewery（彈性）", "time": "15:25–16:05", "lat": 35.3001283, "lng": 139.481654, "reviewSummary": "依車輛與步行條件彈性前往酒廠，不合適就跳過。", "review": "由 uniRA 前往前確認路線及步行時間短於 15 分鐘；若不合適，先確認計程車可達的上下車處，否則跳過。若未去 uniRA，也先確認車輛與步行條件。飲品與入內方式依現場公告，未滿日本法定飲酒年齡勿飲酒。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "江之島 → 片瀨江之島站", "time": "16:05–16:50", "lat": 35.308873, "lng": 139.483502, "reviewSummary": "優先搭計程車回車站，無車時確認巴士與步行備案。", "review": "提前請店家協助叫車或預約，在確認可上車處搭計程車過橋回片瀨江之島站，不走回車站。若無車，確認到島上「江ノ島」巴士站的步行短於 15 分鐘及往藤澤站的班次，搭公車至藤澤轉小田急；班次不合時請店家協助另叫車。", "transport": { "mode": "計程車／江之電巴士", "fare": "依跳錶或當日票價", "duration": "預留約 45 分鐘；含候車及路況" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "江之島 → 新宿", "time": "約 17:00–18:40", "lat": 35.308873, "lng": 139.483502, "reviewSummary": "搭小田急返新宿，依實際班次與轉乘方式調整。", "review": "從片瀨江之島站搭車返新宿，視班次在藤澤等站轉乘；若前一段改搭公車至藤澤，則從藤澤搭小田急返新宿並重新確認時間。抵達時間為估算，不是已確認車次。", "transport": { "mode": "小田急線", "fare": "依當日車次與票種", "duration": "預留約 100 分鐘（含候車／轉乘）" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "新宿 → 東京站（可選賞燈）", "time": "18:40–19:15", "lat": 35.681236, "lng": 139.767125, "reviewSummary": "返程順利且體力許可時前往東京站賞燈，否則直接休息。", "review": "若返程順利且體力許可，從新宿轉東京 Metro 丸之內線至東京站，預留轉乘、候車及出站時間；若延誤或疲累，跳過賞燈，在新宿或住宿附近晚餐後直接休息。", "transport": { "mode": "東京 Metro 丸之內線", "fare": "依當日票價", "duration": "預留約 35 分鐘含轉乘與出站" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "丸之內仲通冬季點燈（可跳過）", "time": "19:15–19:35", "lat": 35.681236, "lng": 139.767125, "photo": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Marunouchi_Illumination_2022_%2852646781419%29.jpg", "showPhoto": true, "photoLayout": "wide", "photoCredit": "參考圖（2022，裁切顯示）：Dick Thomas Johnson／CC BY 2.0", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Marunouchi_Illumination_2022_(52646781419).jpg", "locationNote": "地圖為東京站概略位置，非點燈範圍或指定觀景入口。", "locationSource": "https://illumi.walkerplus.com/detail/ar0313e17371/", "reviewSummary": "視體力短暫欣賞丸之內點燈，路程或時間不合就跳過。", "review": "從東京站丸之內側往仲通附近短暫賞燈、拍照，視體力停留約 15–20 分鐘，不必走完整段；含出站及返程均避免連續步行達 15 分鐘，路程不合就搭計程車或跳過。2026 年行幸通點燈僅至 12/25，12/27 不列入；若返程延誤或疲累就跳過。點燈資訊於 2026/11/14 核對，出發前再確認。", "openingHours": "2026/11/12–2027/2/14；12 月 16:00–24:00（預定，部分區域可能不同）", "ticketPrice": "免費", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "2026 年活動資訊", "url": "https://illumi.walkerplus.com/detail/ar0313e17371/" } },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：丸之內／新宿周邊彈性用餐", "time": "19:35–20:25", "lat": 35.681236, "lng": 139.767125, "reviewSummary": "依賞燈安排在東京站或新宿附近彈性用餐。", "review": "有賞燈時在東京站／丸之內附近簡單用餐；若跳過賞燈，改在新宿站或住宿附近用餐。依食量與店家營業彈性調整，勿為排隊耽誤休息。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "東京站／新宿 → 四谷三丁目站周邊住宿", "time": "20:25–21:10", "reviewSummary": "依晚餐地點搭丸之內線返回住宿，入口以私人憑證為準。", "review": "若在丸之內用餐，從東京站搭丸之內線往新宿方向至四谷三丁目；若略過賞燈並在新宿用餐，可由新宿搭丸之內線往池袋方向至四谷三丁目。含候車、出站及住宿移動預留時間，實際入口依私人訂房憑證。", "transport": { "mode": "東京 Metro 丸之內線／步行", "fare": "依當日票價", "duration": "預留約 45 分鐘" }, "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：四谷三丁目站周邊住宿", "time": "21:10 後", "review": "回住宿休息並整理隔日行李，Day 3 預計 07:15 出發；實際位置請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
     },
@@ -691,34 +711,34 @@
         { "label": "自由活動候選：Libushi", "summary": "有意前往酒吧的同行者可另行選擇，與當晚泡湯二選一，不要求全員參加；飲酒後不泡湯、不滑雪，營業時間須再確認。" }
       ],
       "slots": [
-        { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "四谷三丁目站周邊住宿 → 東京站", "time": "07:15–08:15", "review": "先依私人訂房憑證離開住宿，可由四谷三丁目搭丸之內線至東京站；含行李、進站及找月台時間，目標 08:15 前抵達新幹線月台附近。實際住宿入口與步行時間以私人憑證為準。", "transport": { "mode": "東京 Metro／步行", "fare": "依當日票價", "duration": "預留約 60 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "東京站 → JR 飯山站（已預約 Hakutaka 555）", "time": "08:41–10:28", "lat": 36.851058, "lng": 138.365325, "review": "已預約北陸新幹線 Hakutaka 555：東京 08:41 出發、飯山 10:28 抵達，車程約 1 小時 47 分；實際乘車日期、座位及票券資料以個人預約憑證為準。", "transport": { "mode": "北陸新幹線 Hakutaka 555（已預約）", "fare": "依實際票價與座席", "duration": "1 小時 47 分" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "野澤溫泉滑雪場即時公告", "url": "https://nozawaski.com/" } },
-        { "period": "morning", "name": "飯山站 → 野澤溫泉（巴士／計程車）", "time": "10:28–11:05", "lat": 36.851058, "lng": 138.365325, "locationNote": "地圖為飯山站轉乘點，並非巴士終點或住宿。", "locationSource": "https://en.nozawaski.com/access/coming-train-bus/", "review": "出站後至飯山站千曲川口 4 號乘車處，參考冬季 Nozawa Onsen Liner 10:43 出發、11:05 抵野澤溫泉中央巴士站；與預計列車僅間隔 15 分鐘，須先核對 12/28 班次。若列車誤點、巴士客滿或趕不上，改搭計程車；地圖為飯山站轉乘點。", "transport": { "mode": "Nozawa Onsen Liner／計程車", "fare": "依當日票價或跳錶", "duration": "巴士約 22 分鐘，候車與路況另計" }, "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方巴士時刻", "url": "https://nozawaonsen.info/en/nozawa-onsen-liner/" } },
-        { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "野澤溫泉村內住宿寄放行李／辦理入住資料", "time": "11:05–12:15", "review": "抵達村內後依私人訂房憑證前往住宿、確認入口及寄放行李；若客房尚未整理完成，下午活動後再領房。此時段含站點至住宿移動；若接駁延誤，縮短午餐或請住宿協助安排寄放，並聯絡租借店。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "kind": "restaurant", "showOnMap": false, "name": "午餐：長坂周邊彈性用餐", "time": "12:15–12:50", "lat": 36.922678, "lng": 138.442312, "review": "視入村與寄放行李時間選擇簡單午餐或外帶，預留前往 Sports Thanx 長坂店的時間；若延誤以 13:00 預約為優先。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "Sports Thanx 長坂店領取已預約雪具", "time": "13:00–13:40", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "review": "13:00 到店領取已預約 Standard 單板套組，預留試穿與調整時間；租期 1.5 天，請確認 12/29 歸還截止時間。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。雪票另行購買，訂單詳見更多的行前須知。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "Sports Thanx 官方店舖資訊", "url": "https://sportsthanx.com/" } },
-        { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐候選：Gochisou Pizza（冬季營業待確認）", "time": "19:00–20:30", "lat": 36.9245084, "lng": 138.4459862, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/10/Screen-Shot-2023-10-03-at-11.50.30-AM.png", "review": "保留披薩晚餐候選與原用餐時段。2026/10/30 Google 地圖標示暫時關閉，可能冬季才營業但未確認，並非已訂位；用下方連結查看訂位狀態，若未開放則直接聯絡店家。未確認前準備其他已確認營業的用餐選項。", "openingHours": "冬季與跨年營業待店家確認；不保證恢復營業", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "查看訂位狀態", "url": "https://www.tablecheck.com/en/gochisoupizzabar/reserve" } },
-        { "period": "evening", "onsenId": "oyu", "name": "外湯巡禮：大湯", "time": "20:45–21:45", "lat": 36.9232, "lng": 138.44829, "locationNote": "OpenStreetMap 大湯具名點位；僅供概略定位，入口與雪路依現場確認。", "locationSource": "https://www.openstreetmap.org/node/1074587418", "review": "披薩晚餐後先休息，再前往經典木造湯屋；孕婦不建議浸泡高溫外湯，可欣賞木造湯屋外觀或回房溫水淋浴休息。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "四谷三丁目站周邊住宿 → 東京站", "time": "07:15–08:15", "reviewSummary": "從四谷三丁目搭地鐵到東京站，預留行李與進站時間。", "review": "先依私人訂房憑證離開住宿，可由四谷三丁目搭丸之內線至東京站；含行李、進站及找月台時間，目標 08:15 前抵達新幹線月台附近。實際住宿入口與步行時間以私人憑證為準。", "transport": { "mode": "東京 Metro／步行", "fare": "依當日票價", "duration": "預留約 60 分鐘" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "東京站 → JR 飯山站（已預約 Hakutaka 555）", "time": "08:41–10:28", "lat": 36.851058, "lng": 138.365325, "reviewSummary": "已預約 Hakutaka 555，08:41 東京出發、10:28 抵飯山。", "review": "已預約北陸新幹線 Hakutaka 555：東京 08:41 出發、飯山 10:28 抵達，車程約 1 小時 47 分；實際乘車日期、座位及票券資料以個人預約憑證為準。", "transport": { "mode": "北陸新幹線 Hakutaka 555（已預約）", "fare": "依實際票價與座席", "duration": "1 小時 47 分" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "reviewSummary": "滑雪組午後上山，慢遊組可在村內休息或視情況會合。", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "reviewSummary": "滑雪組午後上山，慢遊組可在村內休息或視情況會合。", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "野澤溫泉滑雪場即時公告", "url": "https://nozawaski.com/" } },
+        { "period": "morning", "name": "飯山站 → 野澤溫泉（巴士／計程車）", "time": "10:28–11:05", "lat": 36.851058, "lng": 138.365325, "locationNote": "地圖為飯山站轉乘點，並非巴士終點或住宿。", "locationSource": "https://en.nozawaski.com/access/coming-train-bus/", "reviewSummary": "飯山站轉巴士入村，班次須核對，趕不上可改搭計程車。", "review": "出站後至飯山站千曲川口 4 號乘車處，參考冬季 Nozawa Onsen Liner 10:43 出發、11:05 抵野澤溫泉中央巴士站；與預計列車僅間隔 15 分鐘，須先核對 12/28 班次。若列車誤點、巴士客滿或趕不上，改搭計程車；地圖為飯山站轉乘點。", "transport": { "mode": "Nozawa Onsen Liner／計程車", "fare": "依當日票價或跳錶", "duration": "巴士約 22 分鐘，候車與路況另計" }, "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方巴士時刻", "url": "https://nozawaonsen.info/en/nozawa-onsen-liner/" } },
+        { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "野澤溫泉村內住宿寄放行李／辦理入住資料", "time": "11:05–12:15", "reviewSummary": "依私人憑證前往住宿寄放行李，延誤時調整午餐並聯絡租借店。", "review": "抵達村內後依私人訂房憑證前往住宿、確認入口及寄放行李；若客房尚未整理完成，下午活動後再領房。此時段含站點至住宿移動；若接駁延誤，縮短午餐或請住宿協助安排寄放，並聯絡租借店。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "kind": "restaurant", "showOnMap": false, "name": "午餐：長坂周邊彈性用餐", "time": "12:15–12:50", "lat": 36.922678, "lng": 138.442312, "reviewSummary": "在長坂周邊簡單用餐，保留 13:00 領雪具的時間。", "review": "視入村與寄放行李時間選擇簡單午餐或外帶，預留前往 Sports Thanx 長坂店的時間；若延誤以 13:00 預約為優先。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "Sports Thanx 長坂店領取已預約雪具", "time": "13:00–13:40", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "13:00 領取已預約雪具並試穿，歸還期限須向店家確認。", "review": "13:00 到店領取已預約 Standard 單板套組，預留試穿與調整時間；租期 1.5 天，請確認 12/29 歸還截止時間。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。雪票另行購買，訂單詳見更多的行前須知。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "Sports Thanx 官方店舖資訊", "url": "https://sportsthanx.com/" } },
+        { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "reviewSummary": "滑雪組午後上山，慢遊組可在村內休息或視情況會合。", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐候選：Gochisou Pizza（冬季營業待確認）", "time": "19:00–20:30", "lat": 36.9245084, "lng": 138.4459862, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/10/Screen-Shot-2023-10-03-at-11.50.30-AM.png", "reviewSummary": "Gochisou Pizza 為未訂位候選，冬季營業須確認並準備備案。", "review": "保留披薩晚餐候選與原用餐時段。2026/10/30 Google 地圖標示暫時關閉，可能冬季才營業但未確認，並非已訂位；用下方連結查看訂位狀態，若未開放則直接聯絡店家。未確認前準備其他已確認營業的用餐選項。", "openingHours": "冬季與跨年營業待店家確認；不保證恢復營業", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "查看訂位狀態", "url": "https://www.tablecheck.com/en/gochisoupizzabar/reserve" } },
+        { "period": "evening", "onsenId": "oyu", "name": "外湯巡禮：大湯", "time": "20:45–21:45", "lat": 36.9232, "lng": 138.44829, "locationNote": "OpenStreetMap 大湯具名點位；僅供概略定位，入口與雪路依現場確認。", "locationSource": "https://www.openstreetmap.org/node/1074587418", "reviewSummary": "晚餐後視狀況巡大湯，孕婦不建議浸泡高溫外湯。", "review": "披薩晚餐後先休息，再前往經典木造湯屋；孕婦不建議浸泡高溫外湯，可欣賞木造湯屋外觀或回房溫水淋浴休息。", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：野澤溫泉村內住宿（長坂／溫泉街周邊）", "time": "22:00 後", "review": "晚餐與巡湯後返回村內住宿休息；實際位置請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
     },
     {
       "date": "2026-12-29", "weekday": "週二", "theme": "上部粉雪巡航．麻釜溫泉街與山頂會合",
-      "tips": ["滑雪組主攻 Yamabiko A–E、上之平與 Paradise 林間線；孕婦／慢遊組於村內散步後可搭長坂 Gondola 上山共進午餐", "麻釜熱湯湧泉區冬季坡道易結冰，孕婦請穿防滑雪靴於平坦圍欄外散步觀賞，勿走陡滑階梯", "Tengu Sushi at Tanuki 晚間座位有限，建議先完成線上訂位，孕婦可點熟食或炙燒品項"],
+      "tips": ["滑雪組主攻 Yamabiko A–E、上之平與 Paradise 林間線；孕婦／慢遊組於村內散步後可搭長坂 Gondola 上山共進午餐", "麻釜熱湯湧泉區冬季坡道易結冰，孕婦請穿防滑雪靴於平坦圍欄外散步觀賞，勿走陡滑階梯", "和牛亭野澤 17:30 已預約三人壽喜燒，現場付費；用餐結束時間依實際情況，孕婦食材與熟度需求請向店家確認"],
       "alternatives": [
         { "label": "滑雪組（08:30–16:00）", "summary": "長坂 Gondola 直達上部雪場 → Yamabiko A–E 粉雪與上之平／Paradise 巡航，中午於山頂 Rest House Yamabiko 會合。" },
         { "label": "孕婦／慢遊組（09:30–16:00）", "summary": "早上睡飽 → 麻釜熱湯湧泉外觀賞＆溫泉街咖啡廳 → 依纜車開放與個人狀況決定是否上山午餐 → 下午回住宿午休或逛大湯通伴手禮。78咖啡等不重複餐飲候選集中列於 Day 3 提醒與攻略。" }
       ],
       "slots": [
-        { "period": "morning", "name": "Day 4｜Yamabiko・上之平巡航 ／ 孕婦麻釜與溫泉街慢遊", "time": "08:30–12:15", "lat": 36.920895, "lng": 138.444962, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Nozawaski2.JPG?width=1280", "photoCredit": "野澤雪道參考圖 / 苗場山 / CC BY-SA 3.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawaski2.JPG", "rating": 4.6, "review": "【雙軌行程】滑雪組搭長坂纜車前往 Yamabiko A–E 與上之平巡航。孕婦／慢遊組睡飽後散步至麻釜（おがま）觀看 90°C 天然湧泉蒸氣與當地居民燙野澤菜，再到大湯通咖啡廳暖身休息。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "山頂 Rest House Yamabiko 午餐會合（或村內午餐）", "time": "12:15–13:30", "lat": 36.920895, "lng": 138.444962, "review": "孕婦／慢遊組可由長坂站搭乘平穩的密閉式 Gondola 上山，在 Rest House Yamabiko 與滑雪組共進名物燒肉丼（參考約 ¥1,500–1,800）並欣賞雪山全景；若風雪大則改於村內餐廳用餐。", "openingHours": "參考約 09:00–15:00；依雪場營運時間", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "上之平・Paradise 午後巡航 ／ 孕婦民宿午休與散策", "time": "13:30–15:30", "lat": 36.922678, "lng": 138.442312, "review": "滑雪組午後滑行上之平、Paradise 與日影雪道，預留時間歸還第一筆租具；孕婦／慢遊組搭 Gondola 下山回村內住宿午休，或逛溫泉饅頭店與足湯周邊。實際收尾時間依店家確認的歸還期限調整。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "Sports Thanx 長坂店歸還第一筆雪具", "time": "15:30–16:15（暫定）", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "review": "第一筆為 12/28 13:00 到店、1.5 天租期；12/29 歸還時段僅為行程預留，請向店家確認實際租期截止及歸還方式，必要時提早結束滑行。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：Tengu Sushi at Tanuki", "time": "18:30–20:00", "lat": 36.922166, "lng": 138.445413, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/12/Screen-Shot-2023-12-04-at-5.39.31-PM.png", "review": "大湯路口的江戶前壽司店，主打握壽司、刺身拼盤與熟食；套餐每人約 ¥12,000 起。雪季熱門，建議事先線上訂位並備註孕婦熟食需求。", "openingHours": "17:30–20:00（每席約 1.5 小時）；實際營業日請確認", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "線上訂位", "url": "https://www.tablecheck.com/en/tanukinozawa-tengu-sushi/reserve/" } },
-        { "period": "evening", "onsenId": "kumanotearai", "name": "外湯巡禮：熊手洗湯（熊の手洗湯）", "time": "20:15–21:15", "lat": 36.92434, "lng": 138.44448, "locationNote": "OpenStreetMap 熊の手洗湯具名點位；僅供概略定位，入口與雪路依現場確認。", "locationSource": "https://www.openstreetmap.org/node/4225001716", "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/熊の手洗湯.jpg?width=600", "review": "壽司晚餐後先休息，再前往相對容易入門的浴場；仍須確認水溫，孕婦建議不泡高溫池，可同行散步或留宿休息。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "Day 4｜Yamabiko・上之平巡航 ／ 孕婦麻釜與溫泉街慢遊", "time": "08:30–12:15", "lat": 36.920895, "lng": 138.444962, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Nozawaski2.JPG?width=1280", "photoCredit": "野澤雪道參考圖 / 苗場山 / CC BY-SA 3.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawaski2.JPG", "rating": 4.6, "reviewSummary": "滑雪組巡航山上雪道，慢遊組在麻釜與溫泉街休息。", "review": "【雙軌行程】滑雪組搭長坂纜車前往 Yamabiko A–E 與上之平巡航。孕婦／慢遊組睡飽後散步至麻釜（おがま）觀看 90°C 天然湧泉蒸氣與當地居民燙野澤菜，再到大湯通咖啡廳暖身休息。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "山頂 Rest House Yamabiko 午餐會合（或村內午餐）", "time": "12:15–13:30", "lat": 36.920895, "lng": 138.444962, "reviewSummary": "兩組可在山頂會合午餐，風雪大時改在村內用餐。", "review": "孕婦／慢遊組可由長坂站搭乘平穩的密閉式 Gondola 上山，在 Rest House Yamabiko 與滑雪組共進名物燒肉丼（參考約 ¥1,500–1,800）並欣賞雪山全景；若風雪大則改於村內餐廳用餐。", "openingHours": "參考約 09:00–15:00；依雪場營運時間", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "上之平・Paradise 午後巡航 ／ 孕婦民宿午休與散策", "time": "13:30–15:30", "lat": 36.922678, "lng": 138.442312, "reviewSummary": "滑雪組午後巡航並預留還雪具時間，慢遊組回村休息。", "review": "滑雪組午後滑行上之平、Paradise 與日影雪道，預留時間歸還第一筆租具；孕婦／慢遊組搭 Gondola 下山回村內住宿午休，或逛溫泉饅頭店與足湯周邊。實際收尾時間依店家確認的歸還期限調整。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "Sports Thanx 長坂店歸還第一筆雪具", "time": "15:30–16:15（暫定）", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "歸還第一筆雪具的時間暫定，須先確認租期截止與方式。", "review": "第一筆為 12/28 13:00 到店、1.5 天租期；12/29 歸還時段僅為行程預留，請向店家確認實際租期截止及歸還方式，必要時提早結束滑行。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：和牛亭野澤 Wagyutei（已預約 3 人）", "time": "17:30（已預約）", "lat": 36.922300, "lng": 138.445300, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/09/Screen-Shot-2023-09-11-at-12.35.02-PM.png", "reviewSummary": "和牛亭三人壽喜燒已預約，兩份高級套餐、一份優質課程，現場付費。", "review": "2 × 壽喜燒高級套餐、1 × 壽喜燒優質課程；現場付費。結束時間及訂位細節以預約憑證為準。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "店家官方資訊", "url": "https://en.nozawaski.com/shop_restaurant/2241/" } },
+        { "period": "evening", "onsenId": "kumanotearai", "name": "外湯巡禮：熊手洗湯（熊の手洗湯）", "time": "20:15–21:15", "lat": 36.92434, "lng": 138.44448, "locationNote": "OpenStreetMap 熊の手洗湯具名點位；僅供概略定位，入口與雪路依現場確認。", "locationSource": "https://www.openstreetmap.org/node/4225001716", "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/熊の手洗湯.jpg?width=600", "reviewSummary": "晚餐後視狀況巡熊手洗湯，孕婦不建議浸泡高溫池。", "review": "壽喜燒晚餐後先休息，再前往相對容易入門的浴場；仍須確認水溫，孕婦建議不泡高溫池，可同行散步或留宿休息。", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：野澤溫泉村內住宿（長坂／溫泉街周邊）", "time": "21:30 後", "review": "晚餐與巡湯後返回村內住宿休息；實際位置請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
     },
@@ -743,14 +763,14 @@
         ]
       },
       "slots": [
-        { "period": "morning", "name": "JR 飯山站（去程轉乘）", "time": "去程轉乘，依當日班次", "lat": 36.851058, "lng": 138.365325, "review": "去程主要轉乘點，安排在既有 08:30–10:15 交通預留內；由野澤溫泉抵達後接續前往上林溫泉。實際巴士路線、銜接與站牌須核對冬季時刻表及現場公告，未確認有直達班次；必要時依既有備案局部搭計程車。", "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "野澤溫泉 → 上林溫泉（Snow Monkey Park 入口）", "time": "08:30–10:15", "lat": 36.7336, "lng": 138.4494, "review": "搭巴士至飯山站轉乘長電急行巴士至 Snow Monkey Park 站；若候車時間較長或風雪大，局部改搭計程車直達上林溫泉步道口，減少孕婦轉乘疲勞。", "transport": { "mode": "巴士／局部計程車", "fare": "依當日班次與計程車分攤", "duration": "預留約 90–105 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "地獄谷野猿公苑・雪猴泡湯觀察", "time": "10:15–12:45", "lat": 36.7327, "lng": 138.4621, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/JapaneseMacaqueM2216.jpg/1280px-JapaneseMacaqueM2216.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "review": "穿妥防滑雪靴與簡易冰爪，沿林間步道平緩慢行（單程預留 45–50 分鐘）進入野猿公苑，近距離觀察野生日本獼猴泡溫泉。若步道結冰過滑，孕婦可改於入口咖啡廳與澀溫泉古街休息。", "openingHours": "冬季 09:00–16:00（無休，惡劣天氣可能臨時調整）", "ticketPrice": "2026/12/1 起適用新票價；冬季建議事先確認官網線上票", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方開放與購票資訊", "url": "https://en.jigokudani-yaenkoen.co.jp/guide/" } },
-        { "period": "noon", "kind": "restaurant", "showOnMap": true, "name": "午餐：猿座咖啡（Enza Cafe）暖身休息", "time": "12:45–14:00", "lat": 36.7332, "lng": 138.4498, "review": "位於野猿公苑步道入口旁，室內暖氣充足且設有無障礙洗手間；享用雞白湯拉麵、咖哩、烤蘋果派與熱飲，讓孕婦與同行者充分休息暖身。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "JR 飯山站（回程轉乘）", "time": "回程轉乘，依當日班次", "lat": 36.851058, "lng": 138.365325, "review": "回程主要轉乘點，安排在既有 14:15–16:15 交通預留內；由上林溫泉／湯田中方向返回後，轉乘前往野澤溫泉。實際路線、銜接與站牌須核對冬季時刻表及現場公告，不代表已確認班次；住宿終點仍不公開定位。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "kind": "lodging", "showOnMap": false, "name": "上林溫泉／湯田中 → 返回野澤溫泉午休", "time": "14:15–16:15", "review": "午後可視路況順遊澀溫泉街或直接搭巴士／計程車經飯山返回野澤溫泉村內住宿，休息直到晚餐；實際住宿終點不公開。", "transport": { "mode": "巴士／局部計程車", "fare": "依當日路線", "duration": "預留約 90–120 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：Wagyutei", "time": "18:30–20:30", "lat": 36.922300, "lng": 138.445300, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/09/Screen-Shot-2023-09-11-at-12.35.02-PM.png", "review": "溫泉街主路旁的和牛壽喜燒、涮涮鍋專門店，適合三人分享；官方參考價每人約 ¥3,800–8,000。尚無穩定可核實的官方訂位頁，先查看官方介紹並於出發前聯絡店家。", "openingHours": "18:00–22:00；實際營業日請確認", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "官方資訊", "url": "https://en.nozawaski.com/shop_restaurant/2241/" } },
-        { "period": "evening", "onsenId": "shinyu", "name": "外湯巡禮：真湯（可跳過）", "time": "20:45–21:30", "lat": 36.92524, "lng": 138.44637, "locationNote": "OpenStreetMap 真湯具名點位，位於村北側公園入口一帶；僅供概略定位，入口依現場確認。", "locationSource": "https://www.openstreetmap.org/node/4224990574", "review": "和牛晚餐後先休息，再視體力前往真湯；一般參考 22:00 關閉，水溫偏高（約 48°C），孕婦不入浴，晚餐延誤或太累就取消。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "JR 飯山站（去程轉乘）", "time": "去程轉乘，依當日班次", "lat": 36.851058, "lng": 138.365325, "reviewSummary": "去程在飯山站轉乘，冬季班次與銜接須先核對。", "review": "去程主要轉乘點，安排在既有 08:30–10:15 交通預留內；由野澤溫泉抵達後接續前往上林溫泉。實際巴士路線、銜接與站牌須核對冬季時刻表及現場公告，未確認有直達班次；必要時依既有備案局部搭計程車。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "野澤溫泉 → 上林溫泉（Snow Monkey Park 入口）", "time": "08:30–10:15", "lat": 36.7336, "lng": 138.4494, "reviewSummary": "經飯山轉乘往野猿公苑入口，候車久或風雪大可局部搭計程車。", "review": "搭巴士至飯山站轉乘長電急行巴士至 Snow Monkey Park 站；若候車時間較長或風雪大，局部改搭計程車直達上林溫泉步道口，減少孕婦轉乘疲勞。", "transport": { "mode": "巴士／局部計程車", "fare": "依當日班次與計程車分攤", "duration": "預留約 90–105 分鐘" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "地獄谷野猿公苑・雪猴泡湯觀察", "time": "10:15–12:45", "lat": 36.7327, "lng": 138.4621, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/JapaneseMacaqueM2216.jpg/1280px-JapaneseMacaqueM2216.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "reviewSummary": "穿妥防滑裝備慢行至野猿公苑，步道過滑時改在入口休息。", "review": "穿妥防滑雪靴與簡易冰爪，沿林間步道平緩慢行（單程預留 45–50 分鐘）進入野猿公苑，近距離觀察野生日本獼猴泡溫泉。若步道結冰過滑，孕婦可改於入口咖啡廳與澀溫泉古街休息。", "openingHours": "冬季 09:00–16:00（無休，惡劣天氣可能臨時調整）", "ticketPrice": "2026/12/1 起適用新票價；冬季建議事先確認官網線上票", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方開放與購票資訊", "url": "https://en.jigokudani-yaenkoen.co.jp/guide/" } },
+        { "period": "noon", "kind": "restaurant", "showOnMap": true, "name": "午餐：猿座咖啡（Enza Cafe）暖身休息", "time": "12:45–14:00", "lat": 36.7332, "lng": 138.4498, "reviewSummary": "在步道入口旁的猿座咖啡午餐與暖身休息。", "review": "位於野猿公苑步道入口旁，室內暖氣充足且設有無障礙洗手間；享用雞白湯拉麵、咖哩、烤蘋果派與熱飲，讓孕婦與同行者充分休息暖身。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "JR 飯山站（回程轉乘）", "time": "回程轉乘，依當日班次", "lat": 36.851058, "lng": 138.365325, "reviewSummary": "回程在飯山站轉乘往野澤，路線與班次須先確認。", "review": "回程主要轉乘點，安排在既有 14:15–16:15 交通預留內；由上林溫泉／湯田中方向返回後，轉乘前往野澤溫泉。實際路線、銜接與站牌須核對冬季時刻表及現場公告，不代表已確認班次；住宿終點仍不公開定位。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "kind": "lodging", "showOnMap": false, "name": "上林溫泉／湯田中 → 返回野澤溫泉午休", "time": "14:15–16:15", "reviewSummary": "視路況經飯山返回野澤住宿午休，或彈性順遊溫泉街。", "review": "午後可視路況順遊澀溫泉街或直接搭巴士／計程車經飯山返回野澤溫泉村內住宿，休息直到晚餐；實際住宿終點不公開。", "transport": { "mode": "巴士／局部計程車", "fare": "依當日路線", "duration": "預留約 90–120 分鐘" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐候選：Wagyutei 或村內彈性用餐（待確認）", "time": "18:30–20:30（暫定）", "lat": 36.922300, "lng": 138.445300, "reviewSummary": "12/30 晚餐尚未確認，和牛亭僅為候選且不含在前一日預約內。", "review": "原訂行程的和牛亭僅保留為候選；12/29 的預約不適用於 12/30。本日晚餐尚未確認，可另選村內營業的餐廳並確認座位。", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "和牛亭官方資訊", "url": "https://en.nozawaski.com/shop_restaurant/2241/" } },
+        { "period": "evening", "onsenId": "shinyu", "name": "外湯巡禮：真湯（可跳過）", "time": "20:45–21:30", "lat": 36.92524, "lng": 138.44637, "locationNote": "OpenStreetMap 真湯具名點位，位於村北側公園入口一帶；僅供概略定位，入口依現場確認。", "locationSource": "https://www.openstreetmap.org/node/4224990574", "reviewSummary": "晚餐後可視體力短訪真湯，水溫偏高且孕婦不入浴。", "review": "晚餐後先休息，再視體力前往真湯；一般參考 22:00 關閉，水溫偏高（約 48°C），孕婦不入浴，晚餐延誤或太累就取消。", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：野澤溫泉村內住宿（長坂／溫泉街周邊）", "time": "21:45 後", "review": "晚餐與巡湯後返回村內住宿休息；實際位置請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
     },
@@ -762,12 +782,12 @@
         { "label": "晚間備案：取消夜滑 ＆ 滝湯巡禮／民宿休息", "summary": "若當晚風雪過大或體力疲勞，16:30 前全數歸還雪具；晚餐後回民宿休息，或由不滑雪疲勞的同行者視坡道狀況短訪滝湯。" }
       ],
       "slots": [
-        { "period": "morning", "name": "Sports Thanx 長坂店領取已預約雪具", "time": "08:15–09:00", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "review": "08:15 到店領取第二筆已預約 Standard 單板套組，預留試穿與調整時間；租期 1 天，請先確認歸還期限與夜滑後歸還方式。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。訂單詳見更多的行前須知。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "Sports Thanx 官方店舖資訊", "url": "https://sportsthanx.com/" } },
-        { "period": "morning", "name": "Day 6｜Skyline・上之平收尾滑 ／ 孕婦村內慢遊與午休", "time": "09:00–15:30", "lat": 36.922678, "lng": 138.442312, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Nozawa_Ski.jpg?width=640", "photoCredit": "野澤雪道與遠山參考圖 / E-190 / CC BY-SA 3.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Ski.jpg", "review": "【雙軌行程】滑雪組進行最後一日白天巡航（Skyline、上之平與日影寬緩雪道，避開 Challenge 39° 等高難度區）。孕婦／慢遊組於民宿休息、大湯通採買年越蕎麥與伴手禮，保留跨年夜體力。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "Sports Thanx 長坂店歸還雪具（或確認夜滑歸還時段）", "time": "15:30–16:30", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "review": "明日（1/1）前往長野善光寺不滑雪；不夜滑時，依店家確認的期限於 Sports Thanx 長坂店歸還第二筆租具。若要參加今晚大晦日夜滑，請事先確認能否夜滑後或隔日歸還；不可行則依約準時歸還，夜滑另行安排或取消。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：Pots Bar and Kitchen", "time": "17:30–19:30", "lat": 36.921400, "lng": 138.444100, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/12/Screen-Shot-2023-12-16-at-13.34.53.png", "review": "野澤計程車站後方的韓式居酒屋，主打火鍋、涮涮鍋與韓式炸雞；提早用餐以便銜接晚間夜滑與跨年活動。大晦日若未營業，改用 Kongo 美食廣場或外帶年越蕎麥。", "openingHours": "18:00–23:00；12/31 營業與座位請優先確認", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "查看訂位狀態", "url": "https://www.tablecheck.com/en/potsbar-kitchen/reserve" } },
-        { "period": "evening", "onsenId": "taki", "name": "大晦日長坂夜滑・跨年煙火（備案：外湯滝湯）", "time": "19:45–21:00", "lat": 36.92576, "lng": 138.44921, "locationNote": "Google 地圖滝の湯具名點位，位於麻釜上方坡道一帶；僅供概略定位，夜滑則於長坂纜車站雪道進行。", "locationSource": "https://www.google.com/maps/search/?api=1&query=Taki+no+Yu+Nozawa+Onsen", "review": "【夜滑＋跨年主案】前往長坂雪道體驗大晦日夜滑與跨年煙火（實際開放與施放時刻依雪場公告），結束後先回村內住宿暖身休息。【外湯備案】因滝湯位於麻釜上方坡道，冬季積雪較滑，改列為不參加夜滑時的彈性備案；21:00 前離場，飲酒後不滑雪亦不泡湯。", "seasonal": "12/31 大晦日夜滑＆跨年花火（依雪場當日公告）", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "雪場夜滑官方資訊", "url": "https://en.nozawaski.com/night/" } },
-        { "period": "evening", "name": "藥師堂／健命寺 除夜之鐘", "time": "23:30–00:30", "lat": 36.924, "lng": 138.447, "review": "深夜前往村內藥師堂／健命寺聆聽 108 下除夜之鐘，體驗日式雪國跨年；孕婦視當晚氣溫與體力決定是否短暫同行，或留在溫暖民宿內迎新年。", "seasonal": "跨年限定活動（12/31 深夜）", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "Sports Thanx 長坂店領取已預約雪具", "time": "08:15–09:00", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "08:15 領取第二筆已預約雪具，先確認歸還與夜滑安排。", "review": "08:15 到店領取第二筆已預約 Standard 單板套組，預留試穿與調整時間；租期 1 天，請先確認歸還期限與夜滑後歸還方式。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。訂單詳見更多的行前須知。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "Sports Thanx 官方店舖資訊", "url": "https://sportsthanx.com/" } },
+        { "period": "morning", "name": "Day 6｜Skyline・上之平收尾滑 ／ 孕婦村內慢遊與午休", "time": "09:00–15:30", "lat": 36.922678, "lng": 138.442312, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Nozawa_Ski.jpg?width=640", "photoCredit": "野澤雪道與遠山參考圖 / E-190 / CC BY-SA 3.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Ski.jpg", "reviewSummary": "滑雪組白天巡航，慢遊組在村內休息與採買。", "review": "【雙軌行程】滑雪組進行最後一日白天巡航（Skyline、上之平與日影寬緩雪道，避開 Challenge 39° 等高難度區）。孕婦／慢遊組於民宿休息、大湯通採買年越蕎麥與伴手禮，保留跨年夜體力。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "Sports Thanx 長坂店歸還雪具（或確認夜滑歸還時段）", "time": "15:30–16:30", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "依確認期限歸還雪具，夜滑後歸還須事先取得店家同意。", "review": "明日（1/1）前往長野善光寺不滑雪；不夜滑時，依店家確認的期限於 Sports Thanx 長坂店歸還第二筆租具。若要參加今晚大晦日夜滑，請事先確認能否夜滑後或隔日歸還；不可行則依約準時歸還，夜滑另行安排或取消。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：Pots Bar and Kitchen", "time": "17:30–19:30", "lat": 36.921400, "lng": 138.444100, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/12/Screen-Shot-2023-12-16-at-13.34.53.png", "reviewSummary": "提早安排韓式晚餐，若大晦日休業則改其他選項。", "review": "野澤計程車站後方的韓式居酒屋，主打火鍋、涮涮鍋與韓式炸雞；提早用餐以便銜接晚間夜滑與跨年活動。大晦日若未營業，改用 Kongo 美食廣場或外帶年越蕎麥。", "openingHours": "18:00–23:00；12/31 營業與座位請優先確認", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "查看訂位狀態", "url": "https://www.tablecheck.com/en/potsbar-kitchen/reserve" } },
+        { "period": "evening", "onsenId": "taki", "name": "大晦日長坂夜滑・跨年煙火（備案：外湯滝湯）", "time": "19:45–21:00", "lat": 36.92576, "lng": 138.44921, "locationNote": "Google 地圖滝の湯具名點位，位於麻釜上方坡道一帶；僅供概略定位，夜滑則於長坂纜車站雪道進行。", "locationSource": "https://www.google.com/maps/search/?api=1&query=Taki+no+Yu+Nozawa+Onsen", "reviewSummary": "夜滑與煙火依雪場公告，未參加時可視路況考慮滝湯。", "review": "【夜滑＋跨年主案】前往長坂雪道體驗大晦日夜滑與跨年煙火（實際開放與施放時刻依雪場公告），結束後先回村內住宿暖身休息。【外湯備案】因滝湯位於麻釜上方坡道，冬季積雪較滑，改列為不參加夜滑時的彈性備案；21:00 前離場，飲酒後不滑雪亦不泡湯。", "seasonal": "12/31 大晦日夜滑＆跨年花火（依雪場當日公告）", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "雪場夜滑官方資訊", "url": "https://en.nozawaski.com/night/" } },
+        { "period": "evening", "name": "藥師堂／健命寺 除夜之鐘", "time": "23:30–00:30", "lat": 36.924, "lng": 138.447, "reviewSummary": "夜間視氣溫與體力聆聽除夜之鐘，亦可留宿休息。", "review": "深夜前往村內藥師堂／健命寺聆聽 108 下除夜之鐘，體驗日式雪國跨年；孕婦視當晚氣溫與體力決定是否短暫同行，或留在溫暖民宿內迎新年。", "seasonal": "跨年限定活動（12/31 深夜）", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：野澤溫泉村內住宿（長坂／溫泉街周邊）", "time": "00:30 後", "review": "跨年活動結束後返回村內住宿休息；實際位置請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
     },
@@ -798,14 +818,14 @@
         ]
       },
       "slots": [
-        { "period": "morning", "name": "野澤溫泉 → JR 飯山站 → JR 長野站", "time": "08:40–10:10", "lat": 36.6431, "lng": 138.1886, "review": "搭巴士至飯山站，轉乘北陸新幹線（約 11 分鐘）抵達 JR 長野站；出站後視人潮搭計程車或巴士前往善光寺。", "transport": { "mode": "巴士／北陸新幹線／計程車", "fare": "新幹線單程約 ¥1,500–1,600", "duration": "含轉乘預留約 90 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "善光寺元旦初詣・求安產御守", "time": "10:15–12:00", "lat": 36.6617, "lng": 138.1877, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Nagano_Zenko-ji_Kondo_3.jpg/1280px-Nagano_Zenko-ji_Kondo_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "Nagano Zenko-ji Kondo 3 / Zairon / CC BY-SA 4.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nagano_Zenko-ji_Kondo_3.jpg", "review": "前往擁有 1400 年歷史的國寶善光寺新年參拜、求取安產御守與御朱印。元旦初詣人潮眾多，孕婦請於外圍平坦處參拜，避開本堂推擠，且勿進入全黑狹窄的『戒壇巡禮』地下迴廊。", "openingHours": "元旦全天開放參拜；授與所時間依當日公告", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "善光寺官方資訊", "url": "https://www.zenkoji.jp/" } },
-        { "period": "noon", "kind": "restaurant", "showOnMap": true, "name": "午餐：善光寺仲見世通・表參道美食散策", "time": "12:00–13:30", "lat": 36.6589, "lng": 138.1876, "review": "沿表參道與仲見世通散策，依當日開店與候位情況選一間主餐及一至兩份小吃／甜點；竹風堂、Suyakame、Ogawa no Sho、Zenkoji Purin、BENIBENI 與橫町咖啡廳等候選見本日提醒與攻略，不需每間都到。地圖為美食散策區域，不是各店入口。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "城山公園・長野縣立美術館周邊景觀休息", "time": "13:30–14:45", "lat": 36.6623, "lng": 138.1915, "review": "從善光寺本堂東側步行約 3 分鐘即達，園區平坦開闊，可遠眺善光寺與群山景致；若美術館於元旦開館可入內休息與使用無障礙洗手間，若休館則於周邊咖啡廳小憩後搭車回長野站。", "openingHours": "公園全天開放；美術館元旦開館依官方公告", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "長野縣立美術館官網", "url": "https://nagano.art.museum/" } },
-        { "period": "noon", "name": "JR 長野站商場（MIDORI）室內逛街採買與午茶", "time": "15:00–16:45", "lat": 36.6431, "lng": 138.1886, "review": "搭計程車或巴士返回 JR 長野站，依元旦營業安排室內休息與採買。站外另有 Seiyu MinamiIshido 採買、Sawano An 用餐候選，可替換部分活動但不是額外必到站；保留 16:45 返程，不因餐廳等候延誤接駁。", "openingHours": "元旦營業時間依商場公告（部分專櫃可能縮短營業）", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "JR 長野站 → 飯山站 → 返回野澤溫泉", "time": "16:45–18:15", "review": "搭北陸新幹線返回飯山站（約 11 分鐘），再轉乘巴士或計程車返回村內住宿；實際住宿終點不公開。", "transport": { "mode": "北陸新幹線／巴士或計程車", "fare": "依當日班次", "duration": "預留約 90 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：Winterland Taproom and Gyoza Bar", "time": "18:30–20:30", "lat": 36.922100, "lng": 138.444300, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/12/Winterland-Nozawa-Onsen-Gyoza.jpg", "review": "中央巴士站旁的餃子啤酒吧，主打使用在地食材的手工餃子，平均單品約 ¥1,200。元旦若未營業，改找已確認開門的店；Genki Burger 仍保留為冬季營業待確認候選，不能當唯一備案。", "openingHours": "07:00–22:00；1/1 營業與座位請確認", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "線上訂位", "url": "https://www.tablecheck.com/en/winterlandtaproom-gyozabar/reserve/landing" } },
-        { "period": "evening", "onsenId": "nakao", "name": "外湯巡禮：中尾湯", "time": "20:45–22:00", "lat": 36.9176, "lng": 138.4431, "locationNote": "依 Google 地圖中尾の湯中心及村南側位置概略定位，地址為豐鄉 6661 一帶；不是已量測的浴場入口。", "locationSource": "https://www.google.com/maps/search/?api=1&query=Nakao+no+Yu+Nozawa+Onsen", "review": "餃子晚餐後先休息，再前往村南側較大的中尾湯作巡湯收尾；孕婦建議留宿休息，同行者優先考慮溫湯，若飲酒、路況或水溫不合就取消。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "野澤溫泉 → JR 飯山站 → JR 長野站", "time": "08:40–10:10", "lat": 36.6431, "lng": 138.1886, "reviewSummary": "搭巴士至飯山轉新幹線往長野，再視人潮轉車至善光寺。", "review": "搭巴士至飯山站，轉乘北陸新幹線（約 11 分鐘）抵達 JR 長野站；出站後視人潮搭計程車或巴士前往善光寺。", "transport": { "mode": "巴士／北陸新幹線／計程車", "fare": "新幹線單程約 ¥1,500–1,600", "duration": "含轉乘預留約 90 分鐘" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "善光寺元旦初詣・求安產御守", "time": "10:15–12:00", "lat": 36.6617, "lng": 138.1877, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Nagano_Zenko-ji_Kondo_3.jpg/1280px-Nagano_Zenko-ji_Kondo_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "Nagano Zenko-ji Kondo 3 / Zairon / CC BY-SA 4.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nagano_Zenko-ji_Kondo_3.jpg", "reviewSummary": "善光寺初詣可求安產御守，孕婦避開擁擠及戒壇巡禮。", "review": "前往擁有 1400 年歷史的國寶善光寺新年參拜、求取安產御守與御朱印。元旦初詣人潮眾多，孕婦請於外圍平坦處參拜，避開本堂推擠，且勿進入全黑狹窄的『戒壇巡禮』地下迴廊。", "openingHours": "元旦全天開放參拜；授與所時間依當日公告", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "善光寺官方資訊", "url": "https://www.zenkoji.jp/" } },
+        { "period": "noon", "kind": "restaurant", "showOnMap": true, "name": "午餐：善光寺仲見世通・表參道美食散策", "time": "12:00–13:30", "lat": 36.6589, "lng": 138.1876, "reviewSummary": "在善光寺表參道選擇主餐及少量小吃，不需走訪所有候選。", "review": "沿表參道與仲見世通散策，依當日開店與候位情況選一間主餐及一至兩份小吃／甜點；竹風堂、Suyakame、Ogawa no Sho、Zenkoji Purin、BENIBENI 與橫町咖啡廳等候選見本日提醒與攻略，不需每間都到。地圖為美食散策區域，不是各店入口。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "城山公園・長野縣立美術館周邊景觀休息", "time": "13:30–14:45", "lat": 36.6623, "lng": 138.1915, "reviewSummary": "於城山公園周邊休息，依美術館元旦開放情況調整。", "review": "從善光寺本堂東側步行約 3 分鐘即達，園區平坦開闊，可遠眺善光寺與群山景致；若美術館於元旦開館可入內休息與使用無障礙洗手間，若休館則於周邊咖啡廳小憩後搭車回長野站。", "openingHours": "公園全天開放；美術館元旦開館依官方公告", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "長野縣立美術館官網", "url": "https://nagano.art.museum/" } },
+        { "period": "noon", "name": "JR 長野站商場（MIDORI）室內逛街採買與午茶", "time": "15:00–16:45", "lat": 36.6431, "lng": 138.1886, "reviewSummary": "在長野站室內休息採買，保留 16:45 返程時間。", "review": "搭計程車或巴士返回 JR 長野站，依元旦營業安排室內休息與採買。站外另有 Seiyu MinamiIshido 採買、Sawano An 用餐候選，可替換部分活動但不是額外必到站；保留 16:45 返程，不因餐廳等候延誤接駁。", "openingHours": "元旦營業時間依商場公告（部分專櫃可能縮短營業）", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "JR 長野站 → 飯山站 → 返回野澤溫泉", "time": "16:45–18:15", "reviewSummary": "搭新幹線經飯山返回野澤，住宿終點不公開。", "review": "搭北陸新幹線返回飯山站（約 11 分鐘），再轉乘巴士或計程車返回村內住宿；實際住宿終點不公開。", "transport": { "mode": "北陸新幹線／巴士或計程車", "fare": "依當日班次", "duration": "預留約 90 分鐘" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：Winterland Taproom and Gyoza Bar", "time": "18:30–20:30", "lat": 36.922100, "lng": 138.444300, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/12/Winterland-Nozawa-Onsen-Gyoza.jpg", "reviewSummary": "Winterland 晚餐須確認元旦營業，休業時另找已營業的店。", "review": "中央巴士站旁的餃子啤酒吧，主打使用在地食材的手工餃子，平均單品約 ¥1,200。元旦若未營業，改找已確認開門的店；Genki Burger 仍保留為冬季營業待確認候選，不能當唯一備案。", "openingHours": "07:00–22:00；1/1 營業與座位請確認", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "線上訂位", "url": "https://www.tablecheck.com/en/winterlandtaproom-gyozabar/reserve/landing" } },
+        { "period": "evening", "onsenId": "nakao", "name": "外湯巡禮：中尾湯", "time": "20:45–22:00", "lat": 36.9176, "lng": 138.4431, "locationNote": "依 Google 地圖中尾の湯中心及村南側位置概略定位，地址為豐鄉 6661 一帶；不是已量測的浴場入口。", "locationSource": "https://www.google.com/maps/search/?api=1&query=Nakao+no+Yu+Nozawa+Onsen", "reviewSummary": "晚餐後視情況巡中尾湯，孕婦建議留宿休息。", "review": "餃子晚餐後先休息，再前往村南側較大的中尾湯作巡湯收尾；孕婦建議留宿休息，同行者優先考慮溫湯，若飲酒、路況或水溫不合就取消。", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：野澤溫泉村內住宿（長坂／溫泉街周邊）", "time": "22:15 後", "review": "晚餐與巡湯後返回村內住宿休息，準備隔日退房。", "needsBooking": false, "leadDays": 0 }
       ]
     },
@@ -816,17 +836,17 @@
         { "label": "吉祥寺周邊晚餐", "summary": "以吉祥寺站周邊可營業的餐飲店為候選；1/2 年初營業與座位待確認，依當日開店情況彈性用餐，不代表已訂位。" }
       ],
       "slots": [
-        { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "野澤溫泉村內住宿 → JR 飯山站", "time": "07:00–08:00", "review": "依實際住宿位置提早退房並前往野澤溫泉中央巴士站，參考冬季 Nozawa Onsen Liner 07:31 出發、08:00 抵飯山站；須先核對 1/2 班次。若無法趕上，可查 08:21 巴士或改搭計程車，並相應縮短初詣與採買。", "transport": { "mode": "Nozawa Onsen Liner／計程車", "fare": "依當日票價或跳錶", "duration": "巴士約 29 分鐘，至車站及候車時間另計" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "JR 飯山站寄放行李", "time": "08:00–09:15", "lat": 36.851058, "lng": 138.365325, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Iiyama_20200320160336_%2850271444356%29.jpg/1280px-Iiyama_20200320160336_%2850271444356%29.jpg", "photoLayout": "panorama", "photoCredit": "JR 飯山站外觀全景參考圖 / inunami / CC BY 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Iiyama_20200320160336_(50271444356).jpg", "review": "抵站後寄放行李並確認空位及返程月台；08:00 是搭上預計巴士時的目標到站時間，後續初詣依實際抵站時間調整。", "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "正受庵 (Shojoan) 新年初詣", "time": "09:30–10:30", "lat": 36.85, "lng": 138.366, "review": "飯山寺町一帶散策與參拜；需預留往返超市的步行時間，寺院新年開放以現場公告為準。", "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "鶴屋 飯山店（ツルヤ）採買", "time": "10:50–11:20", "lat": 36.8464532, "lng": 138.3594322, "review": "前往飯山站西南側的鶴屋飯山店選購在地零食與伴手禮，採買後要帶回車站；平常 09:30–20:00，1/2 是否營業及實際時段務必事先核對官網，休業就直接回站用餐。", "openingHours": "平日 09:30–20:00；1/2 新年營業未確認", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方門市與營業資訊", "url": "https://www.tsuruya-corp.co.jp/store/iiyama.html" } },
-        { "period": "noon", "name": "飯山名物富倉蕎麥麵午餐", "time": "11:35–12:20", "lat": 36.851058, "lng": 138.365325, "review": "回飯山站周邊享用富倉蕎麥麵，參考價約 ¥1,000–1,300；1/2 店家可能休息，請現場確認並準備站內備案。", "openingHours": "參考約 11:00–14:00；1/2 營業待確認", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "飯山站取行李／候車", "time": "13:20–14:13", "lat": 36.851058, "lng": 138.365325, "review": "午餐後可在車站附近休息，目標 13:20 前返回飯山站取行李、確認月台並候車；已預約 14:13 的 Hakutaka 564，座位及票券資料以個人預約憑證為準。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "飯山 → 東京（已預約 Hakutaka 564）", "time": "14:13–15:52", "lat": 35.681236, "lng": 139.767125, "review": "已預約 Hakutaka 564：飯山 14:13 出發、東京 15:52 抵達，車程約 1 小時 39 分；實際乘車日期、座位及票券資料以個人預約憑證為準。", "transport": { "mode": "北陸新幹線 Hakutaka 564（已預約）", "fare": "依實際票價與座席", "duration": "1 小時 39 分" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "東京站 → 吉祥寺站周邊住宿", "time": "15:52–16:50", "review": "抵東京站後搭 JR 中央線前往吉祥寺，再依私人訂房憑證辦理入住。含出站、行李移動與轉乘緩衝；本頁不公開住宿名稱、入口或導航。", "transport": { "mode": "JR 中央線／步行", "fare": "依當日票價", "duration": "預留約 58 分鐘，依實際班次與行李移動調整" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "吉祥寺站周邊住宿 Check-in", "time": "16:50–17:20", "review": "已預訂 1/2–1/4 兩晚，先辦理入住並放好行李；實際名稱、入口與入住指引請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "name": "吉祥寺站周邊散步／採買（視營業）", "time": "17:20–19:00", "lat": 35.703152, "lng": 139.579678, "review": "入住後可在吉祥寺站周邊公共商圈短暫散步或採買；1/2 年初營業時間待確認，依體力與店家公告調整，不安排跨區購物。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "吉祥寺周邊晚餐／返回住宿", "time": "19:00–20:30", "lat": 35.703152, "lng": 139.579678, "review": "在吉祥寺站周邊彈性用餐，年初營業與座位待確認；餐後返回住宿休息，具體位置與路線依私人訂房資訊。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "野澤溫泉村內住宿 → JR 飯山站", "time": "07:00–08:00", "reviewSummary": "退房後搭巴士往飯山，班次須確認，趕不上時調整後續行程。", "review": "依實際住宿位置提早退房並前往野澤溫泉中央巴士站，參考冬季 Nozawa Onsen Liner 07:31 出發、08:00 抵飯山站；須先核對 1/2 班次。若無法趕上，可查 08:21 巴士或改搭計程車，並相應縮短初詣與採買。", "transport": { "mode": "Nozawa Onsen Liner／計程車", "fare": "依當日票價或跳錶", "duration": "巴士約 29 分鐘，至車站及候車時間另計" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "JR 飯山站寄放行李", "time": "08:00–09:15", "lat": 36.851058, "lng": 138.365325, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Iiyama_20200320160336_%2850271444356%29.jpg/1280px-Iiyama_20200320160336_%2850271444356%29.jpg", "photoLayout": "panorama", "photoCredit": "JR 飯山站外觀全景參考圖 / inunami / CC BY 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Iiyama_20200320160336_(50271444356).jpg", "reviewSummary": "飯山站寄放行李並確認空位及返程月台。", "review": "抵站後寄放行李並確認空位及返程月台；08:00 是搭上預計巴士時的目標到站時間，後續初詣依實際抵站時間調整。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "正受庵 (Shojoan) 新年初詣", "time": "09:30–10:30", "lat": 36.85, "lng": 138.366, "reviewSummary": "於飯山寺町參拜正受庵，先確認新年開放與步行時間。", "review": "飯山寺町一帶散策與參拜；需預留往返超市的步行時間，寺院新年開放以現場公告為準。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "鶴屋 飯山店（ツルヤ）採買", "time": "10:50–11:20", "lat": 36.8464532, "lng": 138.3594322, "reviewSummary": "視 1/2 營業情況前往鶴屋飯山店採買，休業則直接回站。", "review": "前往飯山站西南側的鶴屋飯山店選購在地零食與伴手禮，採買後要帶回車站；平常 09:30–20:00，1/2 是否營業及實際時段務必事先核對官網，休業就直接回站用餐。", "openingHours": "平日 09:30–20:00；1/2 新年營業未確認", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方門市與營業資訊", "url": "https://www.tsuruya-corp.co.jp/store/iiyama.html" } },
+        { "period": "noon", "name": "飯山名物富倉蕎麥麵午餐", "time": "11:35–12:20", "lat": 36.851058, "lng": 138.365325, "reviewSummary": "在飯山站周邊吃蕎麥麵，確認年初營業並準備備案。", "review": "回飯山站周邊享用富倉蕎麥麵，參考價約 ¥1,000–1,300；1/2 店家可能休息，請現場確認並準備站內備案。", "openingHours": "參考約 11:00–14:00；1/2 營業待確認", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "飯山站取行李／候車", "time": "13:20–14:13", "lat": 36.851058, "lng": 138.365325, "reviewSummary": "目標 13:20 前返回飯山站取行李，候搭已預約的新幹線。", "review": "午餐後可在車站附近休息，目標 13:20 前返回飯山站取行李、確認月台並候車；已預約 14:13 的 Hakutaka 564，座位及票券資料以個人預約憑證為準。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "飯山 → 東京（已預約 Hakutaka 564）", "time": "14:13–15:52", "lat": 35.681236, "lng": 139.767125, "reviewSummary": "已預約 Hakutaka 564，14:13 飯山出發、15:52 抵東京。", "review": "已預約 Hakutaka 564：飯山 14:13 出發、東京 15:52 抵達，車程約 1 小時 39 分；實際乘車日期、座位及票券資料以個人預約憑證為準。", "transport": { "mode": "北陸新幹線 Hakutaka 564（已預約）", "fare": "依實際票價與座席", "duration": "1 小時 39 分" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "東京站 → 吉祥寺站周邊住宿", "time": "15:52–16:50", "reviewSummary": "從東京站搭中央線往吉祥寺，依私人訂房憑證辦理入住。", "review": "抵東京站後搭 JR 中央線前往吉祥寺，再依私人訂房憑證辦理入住。含出站、行李移動與轉乘緩衝；本頁不公開住宿名稱、入口或導航。", "transport": { "mode": "JR 中央線／步行", "fare": "依當日票價", "duration": "預留約 58 分鐘，依實際班次與行李移動調整" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "lodging", "showOnMap": false, "name": "吉祥寺站周邊住宿 Check-in", "time": "16:50–17:20", "reviewSummary": "吉祥寺周邊住宿已預訂兩晚，入住資訊以私人憑證為準。", "review": "已預訂 1/2–1/4 兩晚，先辦理入住並放好行李；實際名稱、入口與入住指引請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "吉祥寺站周邊散步／採買（視營業）", "time": "17:20–19:00", "lat": 35.703152, "lng": 139.579678, "reviewSummary": "視年初營業與體力，在吉祥寺站周邊短暫散步或採買。", "review": "入住後可在吉祥寺站周邊公共商圈短暫散步或採買；1/2 年初營業時間待確認，依體力與店家公告調整，不安排跨區購物。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "吉祥寺周邊晚餐／返回住宿", "time": "19:00–20:30", "lat": 35.703152, "lng": 139.579678, "reviewSummary": "吉祥寺周邊晚餐依營業與座位彈性安排，餐後返回住宿。", "review": "在吉祥寺站周邊彈性用餐，年初營業與座位待確認；餐後返回住宿休息，具體位置與路線依私人訂房資訊。", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：吉祥寺站周邊住宿", "time": "20:30 後", "review": "返回吉祥寺周邊住宿休息，連住兩晚；實際入住資訊請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
     },
@@ -850,12 +870,12 @@
         ]
       },
       "slots": [
-        { "period": "morning", "name": "吉祥寺站周邊與井之頭恩賜公園散策", "time": "09:00–11:00", "lat": 35.6982, "lng": 139.5747, "review": "由住宿周邊出發，於吉祥寺公共商圈及井之頭恩賜公園輕鬆散步；新年期間部分店家可能休業，依天氣、體力與現場狀況調整，不以走完為目標。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "吉祥寺站周邊簡單午餐", "time": "11:00–12:00", "lat": 35.703152, "lng": 139.579678, "review": "在站周邊找開門的店簡單用餐或外帶；1/3 店家新年營業時間未定，別為排隊小吃耽誤美術館入場。", "kind": "restaurant", "showOnMap": false, "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "步行前往三鷹之森吉卜力美術館", "time": "12:00–13:00", "lat": 35.6962, "lng": 139.5704, "review": "從吉祥寺站往井之頭公園方向步行到美術館，預留找路及入場等候時間；如果拿到非 13:00 的票，依實際時段提前或延後。沒有票則改在吉祥寺與公園慢遊。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "三鷹之森吉卜力美術館（需預約）", "time": "13:00–15:30", "lat": 35.6962, "lng": 139.5704, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Ghibli_Museum_-_GhibliMuseum864.jpg/1280px-Ghibli_Museum_-_GhibliMuseum864.jpg", "photoLayout": "wide", "showPhoto": true, "photoCredit": "吉卜力美術館外觀參考圖 / lumoplank / CC0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Ghibli_Museum_-_GhibliMuseum864.jpg", "review": "以 13:00 時段為目標，依實際購得的入場券安排參觀；未購得門票時此站取消，不要到現場碰運氣。官方日曆目前顯示 2027/1/3 開館，行前再查。", "openingHours": "一般 10:00–18:00；1/3 依官網與票面為準", "ticketPrice": "成人 ¥1,000（官網現行參考價）；僅預約入場", "needsBooking": true, "leadDays": 16, "actionLink": { "label": "官方購票與開館日", "url": "https://www.ghibli-museum.jp/en/tickets/" } },
-        { "period": "noon", "name": "井之頭恩賜公園午後散策（視情況調整）", "time": "15:30–16:30", "lat": 35.6982, "lng": 139.5747, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/TamagawaJosui%40InokashiraPark.JPG?width=1200", "review": "參觀完美術館後依天色、體力與門票時段短暫散步；沒有買到美術館票時，可把午後改為吉祥寺商店街及公園慢遊。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "吉祥寺站周邊晚餐", "time": "17:00–18:30", "lat": 35.703152, "lng": 139.579678, "review": "於吉祥寺站周邊彈性用餐；正月營業與座位待確認，若店家休業則依現場公告調整。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "吉祥寺站周邊與井之頭恩賜公園散策", "time": "09:00–11:00", "lat": 35.6982, "lng": 139.5747, "reviewSummary": "在吉祥寺商圈與井之頭公園慢遊，依天氣與營業情況調整。", "review": "由住宿周邊出發，於吉祥寺公共商圈及井之頭恩賜公園輕鬆散步；新年期間部分店家可能休業，依天氣、體力與現場狀況調整，不以走完為目標。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "吉祥寺站周邊簡單午餐", "time": "11:00–12:00", "lat": 35.703152, "lng": 139.579678, "reviewSummary": "在吉祥寺站附近簡單午餐，保留美術館入場時間。", "review": "在站周邊找開門的店簡單用餐或外帶；1/3 店家新年營業時間未定，別為排隊小吃耽誤美術館入場。", "kind": "restaurant", "showOnMap": false, "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "步行前往三鷹之森吉卜力美術館", "time": "12:00–13:00", "lat": 35.6962, "lng": 139.5704, "reviewSummary": "從吉祥寺步行往美術館，依票面時段調整，無票則改慢遊。", "review": "從吉祥寺站往井之頭公園方向步行到美術館，預留找路及入場等候時間；如果拿到非 13:00 的票，依實際時段提前或延後。沒有票則改在吉祥寺與公園慢遊。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "三鷹之森吉卜力美術館（需預約）", "time": "13:00–15:30", "lat": 35.6962, "lng": 139.5704, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Ghibli_Museum_-_GhibliMuseum864.jpg/1280px-Ghibli_Museum_-_GhibliMuseum864.jpg", "photoLayout": "wide", "showPhoto": true, "photoCredit": "吉卜力美術館外觀參考圖 / lumoplank / CC0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Ghibli_Museum_-_GhibliMuseum864.jpg", "reviewSummary": "依預約門票參觀吉卜力美術館，未購得門票則取消。", "review": "以 13:00 時段為目標，依實際購得的入場券安排參觀；未購得門票時此站取消，不要到現場碰運氣。官方日曆目前顯示 2027/1/3 開館，行前再查。", "openingHours": "一般 10:00–18:00；1/3 依官網與票面為準", "ticketPrice": "成人 ¥1,000（官網現行參考價）；僅預約入場", "needsBooking": true, "leadDays": 16, "actionLink": { "label": "官方購票與開館日", "url": "https://www.ghibli-museum.jp/en/tickets/" } },
+        { "period": "noon", "name": "井之頭恩賜公園午後散策（視情況調整）", "time": "15:30–16:30", "lat": 35.6982, "lng": 139.5747, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/TamagawaJosui%40InokashiraPark.JPG?width=1200", "reviewSummary": "參觀後視天色與體力散步，無票可改為吉祥寺及公園慢遊。", "review": "參觀完美術館後依天色、體力與門票時段短暫散步；沒有買到美術館票時，可把午後改為吉祥寺商店街及公園慢遊。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "吉祥寺站周邊晚餐", "time": "17:00–18:30", "lat": 35.703152, "lng": 139.579678, "reviewSummary": "在吉祥寺周邊彈性晚餐，先確認正月營業與座位。", "review": "於吉祥寺站周邊彈性用餐；正月營業與座位待確認，若店家休業則依現場公告調整。", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：吉祥寺站周邊住宿", "time": "18:30 後", "review": "晚餐後返回吉祥寺周邊住宿，整理行李與免稅商品，準備隔日退房及出境；實際入住資訊請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
     },
@@ -863,14 +883,14 @@
       "date": "2027-01-04", "weekday": "週一", "theme": "吉祥寺退房．東京車站補貨．賦歸",
       "tips": ["今日從吉祥寺站周邊住宿退房後直接帶行李前往東京站，不再回住宿取物；站內寄物櫃可能客滿，務必預留找寄物點及取件時間。", "今日先完成免稅品攜出確認，再交付托運行李；排隊／抽查時間不固定，約 14:00 抵達成田 T2 為建議目標。"],
       "slots": [
-        { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "吉祥寺站周邊住宿退房", "time": "09:00–09:30", "review": "於 09:30 前完成退房並帶齊全部行李與免稅品；入住細節請查看私人訂房憑證，這是行程安排，不是住宿規定的退房截止。", "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "吉祥寺 → 東京站", "time": "09:30–10:15", "lat": 35.681236, "lng": 139.767125, "review": "搭 JR 中央線前往東京站，直接攜行李前往站內寄物與採買；預留行李移動、候車及車站內步行時間，實際班次出發前核對。", "transport": { "mode": "JR 中央線／步行", "fare": "依當日票價", "duration": "預留約 45 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "morning", "name": "東京車站補貨／寄放行李", "time": "10:15–11:30", "lat": 35.681236, "lng": 139.767125, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Tokyo_Station_Marunouchi_side_%2835705789190%29.jpg/1280px-Tokyo_Station_Marunouchi_side_%2835705789190%29.jpg", "photoLayout": "panorama", "photoCredit": "東京站丸之內側全景參考圖 / Jim Shine / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Tokyo_Station_Marunouchi_side_(35705789190).jpg", "review": "先確認寄物空位、取件位置與營業時間，再在東京站周邊補貨；因 09:30 退房，採買時間縮短，寄物櫃客滿就攜行李少量採買。午餐後準時取件，不再追加遠處採買或折返吉祥寺。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "kind": "restaurant", "showOnMap": false, "name": "東京站周邊午餐", "time": "11:30–12:10", "lat": 35.681236, "lng": 139.767125, "review": "在站內簡單用餐，避免候位過久；保留取行李與前往機場列車月台的時間。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "取行李／前往機場列車月台", "time": "12:10–12:30", "lat": 35.681236, "lng": 139.767125, "review": "取回全部行李，按收據核對免稅品，護照與退款登錄資料隨身放好，再依已確認車次到月台；12:30 為出發目標，必要時提早用餐與取件。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "前往成田機場 T2", "time": "12:30–14:00", "lat": 35.7719, "lng": 140.3929, "review": "提前從東京車站搭車，目標約 14:00 抵達成田第二航廈，距 CI105 17:45 起飛約 3 小時 45 分；此為緩衝建議，實際車次、報到與登機截止依航空公司公告。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "免稅品攜出確認（托運前）", "time": "14:00–15:00", "lat": 35.7719, "lng": 140.3929, "review": "帶護照與全部免稅品到出發大廳端末，或依指定 Wi-Fi 使用 Visit Japan Web；查看判定，如須查驗則到海關窗口。確認完成前別交運行李；預留一小時不是保證完成時間。", "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "name": "報到／托運／安檢與登機", "time": "15:00–17:45", "lat": 35.7719, "lng": 140.3929, "review": "海關確認完成後交付托運行李，依航空公司時間完成報到、安檢及出境，提早到登機門。退款依原店家／業者方式處理，不要為等現金退款錯過登機。", "needsBooking": false, "leadDays": 0 }
+        { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "吉祥寺站周邊住宿退房", "time": "09:00–09:30", "reviewSummary": "09:30 前退房並帶齊行李與免稅品，入住資訊以私人憑證為準。", "review": "於 09:30 前完成退房並帶齊全部行李與免稅品；入住細節請查看私人訂房憑證，這是行程安排，不是住宿規定的退房截止。", "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "吉祥寺 → 東京站", "time": "09:30–10:15", "lat": 35.681236, "lng": 139.767125, "reviewSummary": "攜行李搭中央線至東京站，預留候車與站內移動時間。", "review": "搭 JR 中央線前往東京站，直接攜行李前往站內寄物與採買；預留行李移動、候車及車站內步行時間，實際班次出發前核對。", "transport": { "mode": "JR 中央線／步行", "fare": "依當日票價", "duration": "預留約 45 分鐘" }, "needsBooking": false, "leadDays": 0 },
+        { "period": "morning", "name": "東京車站補貨／寄放行李", "time": "10:15–11:30", "lat": 35.681236, "lng": 139.767125, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Tokyo_Station_Marunouchi_side_%2835705789190%29.jpg/1280px-Tokyo_Station_Marunouchi_side_%2835705789190%29.jpg", "photoLayout": "panorama", "photoCredit": "東京站丸之內側全景參考圖 / Jim Shine / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Tokyo_Station_Marunouchi_side_(35705789190).jpg", "reviewSummary": "先確認寄物空位，再視時間於東京站周邊採買。", "review": "先確認寄物空位、取件位置與營業時間，再在東京站周邊補貨；因 09:30 退房，採買時間縮短，寄物櫃客滿就攜行李少量採買。午餐後準時取件，不再追加遠處採買或折返吉祥寺。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "kind": "restaurant", "showOnMap": false, "name": "東京站周邊午餐", "time": "11:30–12:10", "lat": 35.681236, "lng": 139.767125, "reviewSummary": "在東京站簡單午餐，保留取行李與前往機場的時間。", "review": "在站內簡單用餐，避免候位過久；保留取行李與前往機場列車月台的時間。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "取行李／前往機場列車月台", "time": "12:10–12:30", "lat": 35.681236, "lng": 139.767125, "reviewSummary": "取回行李、核對免稅品並準備前往機場月台。", "review": "取回全部行李，按收據核對免稅品，護照與退款登錄資料隨身放好，再依已確認車次到月台；12:30 為出發目標，必要時提早用餐與取件。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "前往成田機場 T2", "time": "12:30–14:00", "lat": 35.7719, "lng": 140.3929, "reviewSummary": "目標約 14:00 抵達成田 T2，實際車次與航班時間須確認。", "review": "提前從東京車站搭車，目標約 14:00 抵達成田第二航廈，距 CI105 17:45 起飛約 3 小時 45 分；此為緩衝建議，實際車次、報到與登機截止依航空公司公告。", "needsBooking": false, "leadDays": 0 },
+        { "period": "noon", "name": "免稅品攜出確認（托運前）", "time": "14:00–15:00", "lat": 35.7719, "lng": 140.3929, "reviewSummary": "帶護照與免稅品於托運前完成海關攜出確認。", "review": "帶護照與全部免稅品到出發大廳端末，或依指定 Wi-Fi 使用 Visit Japan Web；查看判定，如須查驗則到海關窗口。確認完成前別交運行李；預留一小時不是保證完成時間。", "needsBooking": false, "leadDays": 0 },
+        { "period": "evening", "name": "報到／托運／安檢與登機", "time": "15:00–17:45", "lat": 35.7719, "lng": 140.3929, "reviewSummary": "海關確認後托運並完成報到安檢，退款另依店家方式處理。", "review": "海關確認完成後交付托運行李，依航空公司時間完成報到、安檢及出境，提早到登機門。退款依原店家／業者方式處理，不要為等現金退款錯過登機。", "needsBooking": false, "leadDays": 0 }
       ]
     }
   ]
@@ -1492,7 +1512,7 @@ function reminderBadgeHTML(leadDays) {
       var restaurantSlot = isRestaurantSlot(s);
       var mapNumber = mapIndex.bySlot.get(s);
       var mapExcluded = !mapNumber;
-      html += '<div class="slot' + (restaurantSlot ? ' slot-restaurant' : '') + '">';
+      html += '<div class="slot' + (restaurantSlot ? ' slot-restaurant' : '') + '" data-search-slot-index="' + daySlots.indexOf(s) + '">';
       html += '<div class="period-tag">' + (periodLabel[s.period] || s.period) + '</div>';
       html += '<div class="slot-name">' + escapeHTML(s.name) + (mapExcluded ? '' : '<button class="map-number" type="button" data-map-number="' + mapNumber.all + '" data-daily-number="' + mapNumber.daily + '" aria-label="在互動地圖開啟 ' + escapeHTML(s.name) + '">地圖 #' + mapNumber.all + '</button>') + (s.needsBooking ? reminderBadgeHTML(s.leadDays) : '') + '</div>';
       html += '<div class="slot-time">' + escapeHTML(s.time) + '</div>';
@@ -1506,20 +1526,33 @@ function reminderBadgeHTML(leadDays) {
         }
         featuredPhotoShown = true;
       }
-      if (s.review) {
-        var reviewText = escapeHTML(s.review) + (s.rating ? '　★ ' + s.rating : '');
-        html += s.review.length > 80
-          ? '<details class="review-details"><summary><span class="review-preview">' + reviewText + '</span><span class="review-toggle"><span class="open-label">展開詳細資訊</span><span class="close-label">收合詳細資訊</span></span></summary><div class="review-full">' + reviewText + '</div></details>'
-          : '<div class="review">' + reviewText + '</div>';
-      }
       var onsenBath = s.onsenId && onsenBathById(s.onsenId);
+      var onsenDetailsHtml = '';
+      var onsenDetailsText = '';
       if (onsenBath) {
-        html += '<div class="timeline-detail onsen-slot-info">' + onsenBathHTML(onsenBath)
+        onsenDetailsHtml = '<div class="timeline-detail onsen-slot-info">' + onsenBathHTML(onsenBath)
           + '<p class="transport-note transport-warning">' + escapeHTML(trip.onsenGuide.safetyNote) + '</p>'
           + (onsenBath.openingHours ? '<p class="summary-note">官方參考時段：' + escapeHTML(onsenBath.openingHours) + '</p>' : '')
           + (s.locationNote ? '<p class="summary-note">定位參考：' + escapeHTML(s.locationNote) + '</p>' : '')
           + (mapExcluded ? '<p class="summary-note">浴場座標待核實，未加入互動地圖；請先核對官方外湯地圖。</p>' : '')
           + '</div><button class="tax-refund-link" type="button" data-open-view="more" data-scroll-target="onsen-section">查看 13 湯水溫與替換選項 →</button>';
+        onsenDetailsText = '浴池水溫約略參考：' + (onsenBath.temperatureObserved || '待核實')
+          + (onsenBath.temperatureNote || '原始量測資料待核實。')
+          + (onsenBath.safetyNote || '') + (onsenBath.availabilityNote || '')
+          + trip.onsenGuide.safetyNote
+          + (onsenBath.openingHours ? '官方參考時段：' + onsenBath.openingHours : '')
+          + (s.locationNote ? '定位參考：' + s.locationNote : '')
+          + (mapExcluded ? '浴場座標待核實，未加入互動地圖；請先核對官方外湯地圖。' : '');
+      }
+      if (s.review) {
+        var reviewRating = s.rating ? '　★ ' + escapeHTML(s.rating) : '';
+        var reviewText = escapeHTML(s.review) + reviewRating;
+        var reviewCharacterCount = ((s.review + onsenDetailsText).match(/\p{Script=Han}/gu) || []).length;
+        html += '<div class="review" data-review data-review-chars="' + reviewCharacterCount + '"><div class="review-summary" hidden>' + escapeHTML(s.reviewSummary) + reviewRating
+          + '</div><div class="review-full">' + reviewText + onsenDetailsHtml + '</div>'
+          + '<button class="review-toggle" type="button" aria-expanded="false" hidden>展開詳細資訊</button></div>';
+      } else if (onsenBath) {
+        html += onsenDetailsHtml;
       }
       var slotMapLinks = mapExcluded ? [] : buildMapAppLinks(s.lat, s.lng, s.name);
       if (s.kind === 'lodging') {
@@ -1624,6 +1657,21 @@ function reminderBadgeHTML(leadDays) {
     });
   }
 
+  function refreshReviewLayout() {
+    var reviews = dayCardsEl.querySelectorAll('.day-card.show .review[data-review]');
+    var measurements = Array.from(reviews, function (review) {
+      var chineseCharacterCount = Number(review.dataset.reviewChars);
+      return { review: review, collapsible: chineseCharacterCount > 100 };
+    });
+    measurements.forEach(function (item) {
+      var review = item.review;
+      var expanded = review.classList.contains('is-expanded');
+      review.classList.toggle('is-collapsible', item.collapsible);
+      review.querySelector('.review-summary').hidden = !item.collapsible || expanded;
+      review.querySelector('.review-toggle').hidden = !item.collapsible;
+    });
+  }
+
   function selectDay(day) {
     if (day !== 'all' && !mapIndex.byDay[day]) return;
     if (selectedMapDay !== day) {
@@ -1657,6 +1705,7 @@ function reminderBadgeHTML(leadDays) {
     }
     var points = day === 'all' ? mapIndex.all : mapIndex.byDay[day];
     mapStateEl.textContent = (day === 'all' ? '全行程' : 'Day ' + day.slice(3)) + ' · ' + points.length + ' 個標記';
+    refreshReviewLayout();
     centerActiveDayTabs();
     refreshTravelMap();
   }
@@ -1678,6 +1727,15 @@ function reminderBadgeHTML(leadDays) {
     selectDay(btn.dataset.day);
   });
   dayCardsEl.addEventListener('click', function (e) {
+    var reviewButton = e.target.closest('.review-toggle');
+    if (reviewButton) {
+      var review = reviewButton.closest('.review');
+      var expanded = review.classList.toggle('is-expanded');
+      review.querySelector('.review-summary').hidden = expanded;
+      reviewButton.setAttribute('aria-expanded', String(expanded));
+      reviewButton.textContent = expanded ? '收合詳細資訊' : '展開詳細資訊';
+      return;
+    }
     var mapButton = e.target.closest('.map-number');
     if (!mapButton) return;
     lastClickedSlotEl = mapButton.closest('.slot');
@@ -1861,6 +1919,160 @@ function reminderBadgeHTML(leadDays) {
     }
   }
 
+  var smartSearchIndex;
+  var smartSearch = document.getElementById('smartSearch');
+  var smartSearchInput = document.getElementById('smartSearchInput');
+  var smartSearchStatus = document.getElementById('smartSearchStatus');
+  var smartSearchResults = document.getElementById('smartSearchResults');
+  var smartSearchResultItems = [];
+  function searchText(value) {
+    if (value == null) return '';
+    if (typeof value === 'string' || typeof value === 'number') return String(value);
+    if (Array.isArray(value)) return value.map(searchText).join(' ');
+    if (typeof value === 'object') return Object.keys(value).map(function (key) {
+      return key + ' ' + searchText(value[key]);
+    }).join(' ');
+    return '';
+  }
+  function buildSmartSearchIndex() {
+    if (smartSearchIndex) return smartSearchIndex;
+    if (!moreRendered) {
+      renderMore();
+      moreRendered = true;
+    }
+    smartSearchIndex = [];
+    trip.days.forEach(function (day, dayIndex) {
+      (day.slots || []).forEach(function (slot, slotIndex) {
+        if (slot.period === 'stay') return;
+        smartSearchIndex.push({
+          view: 'schedule',
+          day: 'day' + (dayIndex + 1),
+          slotIndex: slotIndex,
+          title: slot.name,
+          context: 'Day ' + (dayIndex + 1) + ' · ' + day.date.slice(5).replace('-', '/') + ' · ' + (slot.time || ''),
+          content: day.theme + ' ' + searchText(slot) + ' ' + day.date + ' ' + day.date.slice(5).replace('-', '/')
+        });
+      });
+    });
+    (trip.flights.booked || []).forEach(function (flight) {
+      smartSearchIndex.push({
+        view: 'home',
+        targetId: 'homeFlights',
+        title: flight.direction === 'return' ? '回程航班' : '去程航班',
+        context: flight.date.replace(/-/g, '/') + ' · ' + flight.airline + ' ' + flight.code,
+        content: searchText(flight)
+      });
+    });
+    document.querySelectorAll('section.app-view[data-view="more"]').forEach(function (section) {
+      var heading = section.querySelector('h2');
+      smartSearchIndex.push({
+        view: 'more',
+        targetId: section.id,
+        title: heading ? heading.textContent.trim() : section.id,
+        context: '更多資訊',
+        content: section.textContent
+      });
+    });
+    return smartSearchIndex;
+  }
+  function normalizeSearchText(value) {
+    return String(value).normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
+  }
+  function renderSmartSearchResults(query) {
+    var normalizedQuery = normalizeSearchText(query);
+    if (!normalizedQuery) {
+      smartSearchResultItems = [];
+      smartSearchStatus.hidden = true;
+      smartSearchResults.hidden = true;
+      smartSearchInput.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    var tokens = String(query).normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    var results = buildSmartSearchIndex().map(function (item) {
+      var title = normalizeSearchText(item.title);
+      var context = normalizeSearchText(item.context);
+      var content = normalizeSearchText(item.content);
+      var score = 0;
+      for (var i = 0; i < tokens.length; i++) {
+        var token = normalizeSearchText(tokens[i]);
+        if (!content.includes(token)) return null;
+        score += title.includes(token) ? 100 : context.includes(token) ? 50 : 10;
+      }
+      if (title.includes(normalizedQuery)) score += 80;
+      return { item: item, score: score };
+    }).filter(Boolean).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
+    if (!results.length) {
+      smartSearchResultItems = [];
+      smartSearchStatus.textContent = '找不到符合「' + query + '」的內容，試試景點名稱或較短關鍵字。';
+      smartSearchStatus.hidden = false;
+      smartSearchResults.hidden = true;
+      smartSearchInput.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    smartSearchResultItems = results.map(function (result) { return result.item; });
+    smartSearchStatus.hidden = true;
+    smartSearchResults.innerHTML = results.map(function (result, index) {
+      return '<button class="smart-search-result" type="button" role="option" data-search-result="' + index + '"><strong>'
+        + escapeHTML(result.item.title) + '</strong><span>' + escapeHTML(result.item.context) + '</span></button>';
+    }).join('');
+    smartSearchResults.hidden = false;
+    smartSearchInput.setAttribute('aria-expanded', 'true');
+  }
+  function openSmartSearchResult(item) {
+    smartSearchInput.value = '';
+    renderSmartSearchResults('');
+    if (item.view === 'schedule') {
+      switchView('schedule', item.day);
+      var slot = dayCardsEl.querySelector('.day-card.show .slot[data-search-slot-index="' + Number(item.slotIndex) + '"]');
+      if (slot) {
+        document.body.classList.add('header-hidden');
+        var targetY = window.scrollY + slot.getBoundingClientRect().top - dayTabsEl.getBoundingClientRect().height - 16;
+        window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        lastScrollY = window.scrollY;
+      }
+    } else if (item.view === 'more') {
+      switchView('more');
+      scrollToMoreSection(item.targetId);
+    } else {
+      switchView('home');
+      var target = document.getElementById(item.targetId);
+      if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  }
+  smartSearchInput.addEventListener('input', function () { renderSmartSearchResults(smartSearchInput.value); });
+  smartSearchInput.addEventListener('focus', function () {
+    if (smartSearchInput.value) renderSmartSearchResults(smartSearchInput.value);
+  });
+  smartSearchInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      smartSearchStatus.hidden = true;
+      smartSearchResults.hidden = true;
+      smartSearchInput.setAttribute('aria-expanded', 'false');
+    } else if (event.key === 'Enter' && smartSearchResultItems[0]) {
+      event.preventDefault();
+      openSmartSearchResult(smartSearchResultItems[0]);
+    }
+  });
+  smartSearchResults.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-search-result]');
+    if (!button || !smartSearchResultItems[Number(button.dataset.searchResult)]) return;
+    openSmartSearchResult(smartSearchResultItems[Number(button.dataset.searchResult)]);
+  });
+  document.addEventListener('click', function (event) {
+    if (!smartSearch.contains(event.target)) {
+      smartSearchStatus.hidden = true;
+      smartSearchResults.hidden = true;
+      smartSearchInput.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && activeView !== 'home') {
+      event.preventDefault();
+      document.body.classList.remove('header-hidden');
+      smartSearchInput.focus();
+    }
+  });
+
   document.querySelector('.bottom-nav').addEventListener('click', function (e) {
     var button = e.target.closest('[data-view-target]');
     if (button) switchView(button.dataset.viewTarget);
@@ -1873,6 +2085,16 @@ function reminderBadgeHTML(leadDays) {
   }
   updateHeaderHeight();
   window.addEventListener('resize', updateHeaderHeight);
+  var reviewResizeFrame;
+  function scheduleReviewLayout() {
+    if (reviewResizeFrame) window.cancelAnimationFrame(reviewResizeFrame);
+    reviewResizeFrame = window.requestAnimationFrame(function () {
+      reviewResizeFrame = null;
+      if (activeView === 'schedule') refreshReviewLayout();
+    });
+  }
+  window.addEventListener('resize', scheduleReviewLayout);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', scheduleReviewLayout);
   window.addEventListener('scroll', function () {
     if (scrollTicking) return;
     scrollTicking = true;
