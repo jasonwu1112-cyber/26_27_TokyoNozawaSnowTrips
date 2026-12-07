@@ -165,7 +165,7 @@
   .photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
   .slot .review{position:relative;color:var(--text-dim);font-size:.78rem;line-height:1.5;margin:.4rem 0;}
   .review-full{display:block;width:100%;}
-  .review.is-collapsible:not(.is-expanded) .review-full{position:absolute;visibility:hidden;pointer-events:none;}
+  .review.is-collapsible:not(.is-expanded) .review-full{display:none;}
   .review-toggle{min-height:40px;padding:.2rem .25rem;border:0;background:none;color:var(--accent);font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;}
   .meta-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0;}
   .meta-tags span{font-size:.68rem;background:rgba(148,163,184,.12);border:1px solid var(--border);border-radius:999px;padding:.15rem .5rem;color:var(--text-dim);}
@@ -259,19 +259,23 @@
   .nav-btn .nav-icon{font-size:1.05rem;line-height:1;}
   .nav-btn.active{color:var(--accent);background:rgba(56,189,248,.1);}
   .nav-btn.active .nav-icon{transform:translateY(-1px);}
-  .theme-toggle{position:fixed;z-index:70;top:max(.75rem,env(safe-area-inset-top));right:1rem;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:rgba(8,17,31,.78);color:#fff;font-size:1.05rem;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .24s ease,opacity .2s ease;}
+  .theme-toggle,.smart-search-toggle{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:rgba(8,17,31,.78);color:#fff;font-size:1.05rem;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.18);}
+  .theme-toggle{position:fixed;z-index:70;top:max(.75rem,env(safe-area-inset-top));right:1rem;transition:transform .24s ease,opacity .2s ease;}
   body.home-active .theme-toggle{right:auto;left:1rem;}
   body.header-hidden:not(.home-active) .theme-toggle{transform:translateY(calc(-100% - 1rem));opacity:0;pointer-events:none;}
-  .smart-search{position:fixed;z-index:71;top:calc(max(.75rem,env(safe-area-inset-top)) + 3.15rem);right:1rem;width:145px;transition:transform .24s ease,opacity .2s ease;}
+  .smart-search{position:fixed;z-index:71;top:calc(max(.75rem,env(safe-area-inset-top)) + 3.15rem);right:1rem;width:44px;transition:transform .24s ease,opacity .2s ease;}
   body.home-active .smart-search{display:none;}
   body.header-hidden:not(.home-active) .smart-search{transform:translateY(calc(-100% - 5rem));opacity:0;pointer-events:none;}
+  .smart-search-toggle svg{width:19px;height:19px;}
+  .smart-search-panel{position:absolute;top:0;right:calc(100% + .5rem);width:min(220px,calc(100vw - 5.5rem));}
+  .smart-search-panel[hidden]{display:none;}
   .smart-search-field{position:relative;display:block;}
   .smart-search-icon{position:absolute;left:.5rem;top:50%;transform:translateY(-50%);color:var(--accent);font-size:.9rem;line-height:1;pointer-events:none;}
-  .smart-search-input{width:100%;min-height:36px;padding:.35rem .5rem .35rem 1.65rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-card-solid);color:var(--text);font:inherit;font-size:.7rem;box-shadow:0 5px 16px rgba(0,0,0,.16);}
+  .smart-search-input{width:100%;min-height:44px;padding:.35rem .5rem .35rem 1.65rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-card-solid);color:var(--text);font:inherit;font-size:.7rem;box-shadow:0 5px 16px rgba(0,0,0,.16);}
   .smart-search-input::placeholder{color:var(--text-dim);opacity:1;}
   .smart-search-input:focus{outline:2px solid var(--accent);outline-offset:1px;}
-  .smart-search-status{position:absolute;top:calc(100% + .35rem);right:0;width:min(320px,calc(100vw - 2rem));margin:0;padding:.45rem .6rem;border:1px solid var(--border);border-radius:9px;background:var(--bg-card-solid);color:var(--text-dim);font-size:.68rem;box-shadow:0 8px 24px rgba(0,0,0,.2);}
-  .smart-search-results{position:absolute;top:calc(100% + .35rem);right:0;width:min(320px,calc(100vw - 2rem));max-height:min(55vh,420px);overflow:auto;padding:.3rem;border:1px solid var(--border);border-radius:11px;background:var(--bg-card-solid);box-shadow:0 10px 28px rgba(0,0,0,.26);}
+  .smart-search-status{position:absolute;top:calc(100% + .35rem);right:0;width:min(320px,calc(100vw - 5.5rem));margin:0;padding:.45rem .6rem;border:1px solid var(--border);border-radius:9px;background:var(--bg-card-solid);color:var(--text-dim);font-size:.68rem;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+  .smart-search-results{position:absolute;top:calc(100% + .35rem);right:0;width:min(320px,calc(100vw - 5.5rem));max-height:min(55vh,420px);overflow:auto;padding:.3rem;border:1px solid var(--border);border-radius:11px;background:var(--bg-card-solid);box-shadow:0 10px 28px rgba(0,0,0,.26);}
   .smart-search-status[hidden],.smart-search-results[hidden]{display:none;}
   .smart-search-result{display:block;width:100%;margin:.2rem 0;padding:.5rem .55rem;border:1px solid transparent;border-radius:8px;background:rgba(148,163,184,.07);color:var(--text);text-align:left;font:inherit;cursor:pointer;}
   .smart-search-result:hover,.smart-search-result:focus-visible{border-color:var(--accent);background:rgba(56,189,248,.1);}
@@ -279,7 +283,7 @@
   .smart-search-result strong{font-size:.76rem;}
   .smart-search-result span{margin-top:.12rem;color:var(--text-dim);font-size:.66rem;line-height:1.4;}
   html[data-theme="light"] .smart-search-input,html[data-theme="light"] .smart-search-results,html[data-theme="light"] .smart-search-status{background:#fff;}
-  @media(max-width:380px){.smart-search{width:clamp(82px,30vw,112px)}.smart-search-input{font-size:.65rem;padding-left:1.45rem}.smart-search-icon{left:.42rem}}
+  @media(max-width:380px){.smart-search-input{font-size:.65rem;padding-left:1.45rem}.smart-search-icon{left:.42rem}}
   @media (min-width:768px){
     .app-wrap{max-width:960px;}
     .card{padding:1.5rem 1.7rem;}
@@ -322,19 +326,24 @@
   html[data-theme="light"] .slot::before{box-shadow:0 0 0 4px #edf3f7;}
   html[data-theme="light"] .weather-location-select{background:#fff;color:#172235;}
   html[data-theme="light"] .bottom-nav{background:rgba(248,251,253,.96);}
-  html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.9);color:#172235;}
-  @media (prefers-reduced-motion:reduce){.bottom-nav,header.hero,.theme-toggle,#dayTabs,#moreQuickNav{transition:none;}}
+  html[data-theme="light"] .theme-toggle,html[data-theme="light"] .smart-search-toggle{background:rgba(255,255,255,.9);color:#172235;}
+  @media (prefers-reduced-motion:reduce){.bottom-nav,header.hero,.theme-toggle,.smart-search,#dayTabs,#moreQuickNav{transition:none;}}
 </style>
 </head>
 <body>
 <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換為暗色主題" title="切換為暗色主題"><span aria-hidden="true">☾</span></button>
 <div class="smart-search" id="smartSearch">
-  <label class="smart-search-field" for="smartSearchInput">
-    <span class="smart-search-icon" aria-hidden="true">⌕</span>
-    <input class="smart-search-input" id="smartSearchInput" type="search" autocomplete="off" aria-label="搜尋行程、交通、退稅與溫泉資訊" aria-controls="smartSearchResults" aria-autocomplete="list" aria-expanded="false" placeholder="Smart Search">
-  </label>
-  <div class="smart-search-status" id="smartSearchStatus" role="status" hidden></div>
-  <div class="smart-search-results" id="smartSearchResults" role="listbox" aria-label="搜尋結果" hidden></div>
+  <button class="smart-search-toggle" id="smartSearchToggle" type="button" aria-label="開啟智慧搜尋" aria-controls="smartSearchPanel" aria-expanded="false" title="智慧搜尋">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>
+  </button>
+  <div class="smart-search-panel" id="smartSearchPanel" hidden>
+    <label class="smart-search-field" for="smartSearchInput">
+      <span class="smart-search-icon" aria-hidden="true">⌕</span>
+      <input class="smart-search-input" id="smartSearchInput" type="search" autocomplete="off" aria-label="搜尋行程、交通、退稅與溫泉資訊" aria-controls="smartSearchResults" placeholder="Smart Search">
+    </label>
+    <div class="smart-search-status" id="smartSearchStatus" role="status" hidden></div>
+    <div class="smart-search-results" id="smartSearchResults" aria-label="搜尋結果" hidden></div>
+  </div>
 </div>
 <header class="hero">
 <div class="app-wrap">
@@ -1548,9 +1557,10 @@ function reminderBadgeHTML(leadDays) {
         var reviewRating = s.rating ? '　★ ' + escapeHTML(s.rating) : '';
         var reviewText = escapeHTML(s.review) + reviewRating;
         var reviewCharacterCount = ((s.review + onsenDetailsText).match(/\p{Script=Han}/gu) || []).length;
-        html += '<div class="review" data-review data-review-chars="' + reviewCharacterCount + '"><div class="review-summary" hidden>' + escapeHTML(s.reviewSummary) + reviewRating
+        var collapsibleReview = reviewCharacterCount > 100;
+        html += '<div class="review' + (collapsibleReview ? ' is-collapsible' : '') + '" data-review data-review-chars="' + reviewCharacterCount + '"><div class="review-summary"' + (collapsibleReview ? '' : ' hidden') + '>' + escapeHTML(s.reviewSummary) + reviewRating
           + '</div><div class="review-full">' + reviewText + onsenDetailsHtml + '</div>'
-          + '<button class="review-toggle" type="button" aria-expanded="false" hidden>展開詳細資訊</button></div>';
+          + '<button class="review-toggle" type="button" aria-expanded="false"' + (collapsibleReview ? '' : ' hidden') + '>展開詳細資訊</button></div>';
       } else if (onsenBath) {
         html += onsenDetailsHtml;
       }
@@ -1657,21 +1667,6 @@ function reminderBadgeHTML(leadDays) {
     });
   }
 
-  function refreshReviewLayout() {
-    var reviews = dayCardsEl.querySelectorAll('.day-card.show .review[data-review]');
-    var measurements = Array.from(reviews, function (review) {
-      var chineseCharacterCount = Number(review.dataset.reviewChars);
-      return { review: review, collapsible: chineseCharacterCount > 100 };
-    });
-    measurements.forEach(function (item) {
-      var review = item.review;
-      var expanded = review.classList.contains('is-expanded');
-      review.classList.toggle('is-collapsible', item.collapsible);
-      review.querySelector('.review-summary').hidden = !item.collapsible || expanded;
-      review.querySelector('.review-toggle').hidden = !item.collapsible;
-    });
-  }
-
   function selectDay(day) {
     if (day !== 'all' && !mapIndex.byDay[day]) return;
     if (selectedMapDay !== day) {
@@ -1705,7 +1700,6 @@ function reminderBadgeHTML(leadDays) {
     }
     var points = day === 'all' ? mapIndex.all : mapIndex.byDay[day];
     mapStateEl.textContent = (day === 'all' ? '全行程' : 'Day ' + day.slice(3)) + ' · ' + points.length + ' 個標記';
-    refreshReviewLayout();
     centerActiveDayTabs();
     refreshTravelMap();
   }
@@ -1888,6 +1882,7 @@ function reminderBadgeHTML(leadDays) {
 
   var moreRendered = false;
   function switchView(view, day) {
+    if (activeView !== view) closeSmartSearch();
     if (view === 'home') refreshHomeClock();
     if (view === 'more' && !moreRendered) {
       renderMore();
@@ -1921,6 +1916,8 @@ function reminderBadgeHTML(leadDays) {
 
   var smartSearchIndex;
   var smartSearch = document.getElementById('smartSearch');
+  var smartSearchToggle = document.getElementById('smartSearchToggle');
+  var smartSearchPanel = document.getElementById('smartSearchPanel');
   var smartSearchInput = document.getElementById('smartSearchInput');
   var smartSearchStatus = document.getElementById('smartSearchStatus');
   var smartSearchResults = document.getElementById('smartSearchResults');
@@ -1973,6 +1970,12 @@ function reminderBadgeHTML(leadDays) {
         content: section.textContent
       });
     });
+    smartSearchIndex.forEach(function (item) {
+      item.normalizedTitle = normalizeSearchText(item.title);
+      item.normalizedContext = normalizeSearchText(item.context);
+      item.normalizedContent = normalizeSearchText(item.content);
+      delete item.content;
+    });
     return smartSearchIndex;
   }
   function normalizeSearchText(value) {
@@ -1984,21 +1987,17 @@ function reminderBadgeHTML(leadDays) {
       smartSearchResultItems = [];
       smartSearchStatus.hidden = true;
       smartSearchResults.hidden = true;
-      smartSearchInput.setAttribute('aria-expanded', 'false');
       return;
     }
-    var tokens = String(query).normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    var tokens = String(query).normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean).map(normalizeSearchText);
     var results = buildSmartSearchIndex().map(function (item) {
-      var title = normalizeSearchText(item.title);
-      var context = normalizeSearchText(item.context);
-      var content = normalizeSearchText(item.content);
       var score = 0;
       for (var i = 0; i < tokens.length; i++) {
-        var token = normalizeSearchText(tokens[i]);
-        if (!content.includes(token)) return null;
-        score += title.includes(token) ? 100 : context.includes(token) ? 50 : 10;
+        var token = tokens[i];
+        if (!item.normalizedContent.includes(token)) return null;
+        score += item.normalizedTitle.includes(token) ? 100 : item.normalizedContext.includes(token) ? 50 : 10;
       }
-      if (title.includes(normalizedQuery)) score += 80;
+      if (item.normalizedTitle.includes(normalizedQuery)) score += 80;
       return { item: item, score: score };
     }).filter(Boolean).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
     if (!results.length) {
@@ -2006,21 +2005,33 @@ function reminderBadgeHTML(leadDays) {
       smartSearchStatus.textContent = '找不到符合「' + query + '」的內容，試試景點名稱或較短關鍵字。';
       smartSearchStatus.hidden = false;
       smartSearchResults.hidden = true;
-      smartSearchInput.setAttribute('aria-expanded', 'true');
       return;
     }
     smartSearchResultItems = results.map(function (result) { return result.item; });
     smartSearchStatus.hidden = true;
     smartSearchResults.innerHTML = results.map(function (result, index) {
-      return '<button class="smart-search-result" type="button" role="option" data-search-result="' + index + '"><strong>'
+      return '<button class="smart-search-result" type="button" data-search-result="' + index + '"><strong>'
         + escapeHTML(result.item.title) + '</strong><span>' + escapeHTML(result.item.context) + '</span></button>';
     }).join('');
     smartSearchResults.hidden = false;
-    smartSearchInput.setAttribute('aria-expanded', 'true');
+  }
+  function closeSmartSearch() {
+    smartSearchPanel.hidden = true;
+    smartSearchStatus.hidden = true;
+    smartSearchResults.hidden = true;
+    smartSearchToggle.setAttribute('aria-expanded', 'false');
+    smartSearchToggle.setAttribute('aria-label', '開啟智慧搜尋');
+  }
+  function openSmartSearch() {
+    smartSearchPanel.hidden = false;
+    smartSearchToggle.setAttribute('aria-expanded', 'true');
+    smartSearchToggle.setAttribute('aria-label', '關閉智慧搜尋');
+    smartSearchInput.focus();
   }
   function openSmartSearchResult(item) {
     smartSearchInput.value = '';
     renderSmartSearchResults('');
+    closeSmartSearch();
     if (item.view === 'schedule') {
       switchView('schedule', item.day);
       var slot = dayCardsEl.querySelector('.day-card.show .slot[data-search-slot-index="' + Number(item.slotIndex) + '"]');
@@ -2039,18 +2050,25 @@ function reminderBadgeHTML(leadDays) {
       if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
     }
   }
+  smartSearchToggle.addEventListener('click', function () {
+    if (smartSearchPanel.hidden) openSmartSearch();
+    else closeSmartSearch();
+  });
   smartSearchInput.addEventListener('input', function () { renderSmartSearchResults(smartSearchInput.value); });
   smartSearchInput.addEventListener('focus', function () {
     if (smartSearchInput.value) renderSmartSearchResults(smartSearchInput.value);
   });
   smartSearchInput.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
-      smartSearchStatus.hidden = true;
-      smartSearchResults.hidden = true;
-      smartSearchInput.setAttribute('aria-expanded', 'false');
-    } else if (event.key === 'Enter' && smartSearchResultItems[0]) {
+    if (event.key === 'Enter' && !event.isComposing && smartSearchResultItems[0] && !smartSearchResults.hidden) {
       event.preventDefault();
       openSmartSearchResult(smartSearchResultItems[0]);
+    }
+  });
+  smartSearch.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !event.isComposing && !smartSearchPanel.hidden) {
+      event.preventDefault();
+      closeSmartSearch();
+      smartSearchToggle.focus();
     }
   });
   smartSearchResults.addEventListener('click', function (event) {
@@ -2059,17 +2077,13 @@ function reminderBadgeHTML(leadDays) {
     openSmartSearchResult(smartSearchResultItems[Number(button.dataset.searchResult)]);
   });
   document.addEventListener('click', function (event) {
-    if (!smartSearch.contains(event.target)) {
-      smartSearchStatus.hidden = true;
-      smartSearchResults.hidden = true;
-      smartSearchInput.setAttribute('aria-expanded', 'false');
-    }
+    if (!smartSearch.contains(event.target)) closeSmartSearch();
   });
   document.addEventListener('keydown', function (event) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && activeView !== 'home') {
       event.preventDefault();
       document.body.classList.remove('header-hidden');
-      smartSearchInput.focus();
+      openSmartSearch();
     }
   });
 
@@ -2085,16 +2099,6 @@ function reminderBadgeHTML(leadDays) {
   }
   updateHeaderHeight();
   window.addEventListener('resize', updateHeaderHeight);
-  var reviewResizeFrame;
-  function scheduleReviewLayout() {
-    if (reviewResizeFrame) window.cancelAnimationFrame(reviewResizeFrame);
-    reviewResizeFrame = window.requestAnimationFrame(function () {
-      reviewResizeFrame = null;
-      if (activeView === 'schedule') refreshReviewLayout();
-    });
-  }
-  window.addEventListener('resize', scheduleReviewLayout);
-  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', scheduleReviewLayout);
   window.addEventListener('scroll', function () {
     if (scrollTicking) return;
     scrollTicking = true;
