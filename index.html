@@ -75,8 +75,15 @@
   #itinerary-section.card{background:transparent;border:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;}
   #itinerary-section.app-view.active{animation:none;}
   #dayTabs,#moreQuickNav{position:sticky;top:var(--app-header-height);z-index:60;margin:0 -1rem .8rem;padding:.55rem 1rem;background:rgba(8,17,31,.96);border-bottom:1px solid var(--border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(0,0,0,.18);scrollbar-width:none;}
-  .more-quicknav.app-view.active{display:flex;}
+  #moreQuickNav{margin:2rem 0 .8rem;padding:.55rem .75rem;border:1px solid var(--border);border-radius:16px;}
   .more-quicknav [hidden]{display:none;}
+  .home-info-actions{display:flex;justify-content:flex-end;margin:.8rem 0;}
+  .home-info-details > summary{cursor:pointer;list-style:none;}
+  .home-info-details > summary::-webkit-details-marker{display:none;}
+  .home-info-details > summary h2{margin:0;}
+  .home-info-details > summary h2::after{content:"＋";color:var(--accent);margin-left:auto;}
+  .home-info-details[open] > summary h2::after{content:"−";}
+  .home-info-details[open] > summary{margin-bottom:.8rem;}
   body.header-hidden #dayTabs,body.header-hidden #moreQuickNav{top:0;}
   #dayTabs::-webkit-scrollbar,#moreQuickNav::-webkit-scrollbar{display:none;}
   .day-card{display:none;}
@@ -252,7 +259,7 @@
   .mini-stop:not(:last-child)::after{content:"";position:absolute;left:4.25rem;top:2rem;bottom:-.5rem;width:1px;background:var(--border);}
   .mini-time{color:var(--accent2);font-size:.76rem;font-weight:800;}
   .mini-name{font-size:.84rem;font-weight:700;}
-  .bottom-nav{position:fixed;z-index:50;left:50%;bottom:max(.65rem,env(safe-area-inset-bottom));transform:translate(-50%,0);width:min(calc(100% - 1.5rem),420px);display:grid;grid-template-columns:repeat(3,1fr);
+  .bottom-nav{position:fixed;z-index:50;left:50%;bottom:max(.65rem,env(safe-area-inset-bottom));transform:translate(-50%,0);width:min(calc(100% - 1.5rem),420px);display:grid;grid-template-columns:repeat(2,1fr);
     padding:.25rem .35rem;background:rgba(8,17,31,.9);border:1px solid var(--border);border-radius:12px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 32px rgba(0,0,0,.3);transition:transform .24s ease,opacity .2s ease;}
   body.nav-hidden .bottom-nav{transform:translate(-50%,calc(100% + 1.5rem));opacity:0;pointer-events:none;}
   .nav-btn{min-height:48px;border:0;border-radius:8px;background:transparent;color:var(--text-dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;font:inherit;font-size:.64rem;cursor:pointer;}
@@ -392,9 +399,7 @@
       <h2 id="homeTimelineTitle"><span class="n">今日</span> 行程摘要</h2>
       <div class="mini-timeline" id="homeTimeline"></div>
     </section>
-  </section>
-
-  <nav class="tabs more-quicknav app-view" data-view="more" id="moreQuickNav" aria-label="更多頁面快速跳轉">
+  <nav class="tabs more-quicknav" id="moreQuickNav" aria-label="旅行資訊快速跳轉">
     <button class="tab-btn active" type="button" data-more-target="checklist-section">! 提醒</button>
     <button class="tab-btn" type="button" data-more-target="pretrip-section">🌦️ 行前</button>
     <button class="tab-btn" type="button" data-more-target="vjw-section">📱 VJW</button>
@@ -404,29 +409,51 @@
     <button class="tab-btn" type="button" data-more-target="disclaimer-section">⚠️ 免責</button>
   </nav>
 
-  <section class="card app-view" data-view="more" id="checklist-section">
-    <h2><span class="n">!</span> 重要提醒</h2>
+  <div class="home-info-actions">
+    <button class="tax-refund-link" id="toggleHomeInfo" type="button" aria-expanded="false" aria-controls="checklist-section pretrip-section vjw-section tax-refund-section onsen-section tips-section disclaimer-section">一鍵展開全部</button>
+  </div>
+
+  <section class="card home-info" id="checklist-section">
+    <details class="home-info-details"><summary><h2><span class="n">!</span> 重要提醒</h2></summary>
     <div id="checklist"></div>
+    </details>
   </section>
 
-  <section class="card app-view" data-view="more" id="pretrip-section">
-    <h2><span class="n">🌦️</span> 行前須知</h2>
+  <section class="card home-info" id="pretrip-section">
+    <details class="home-info-details"><summary><h2><span class="n">🌦️</span> 行前須知</h2></summary>
     <div id="pretripContent"></div>
+    </details>
   </section>
 
-  <section class="card app-view" data-view="more" id="vjw-section">
-    <h2><span class="n">📱</span> Visit Japan Web 準備清單（建議 7 天前填寫完）</h2>
+  <section class="card home-info" id="vjw-section">
+    <details class="home-info-details"><summary><h2><span class="n">📱</span> Visit Japan Web 準備清單（建議 7 天前填寫完）</h2></summary>
     <div id="vjwContent"></div>
+    </details>
   </section>
 
-  <section class="card app-view" data-view="more" id="tax-refund-section">
-    <h2><span class="n">🧾</span> 日本退稅新制</h2>
+  <section class="card home-info" id="tax-refund-section">
+    <details class="home-info-details"><summary><h2><span class="n">🧾</span> 日本退稅新制</h2></summary>
     <div id="taxRefundContent"></div>
+    </details>
   </section>
 
-  <section class="card app-view" data-view="more" id="onsen-section">
-    <h2><span class="n">♨️</span> 野澤溫泉 13 湯與五日巡湯</h2>
+  <section class="card home-info" id="onsen-section">
+    <details class="home-info-details"><summary><h2><span class="n">♨️</span> 野澤溫泉 13 湯與五日巡湯</h2></summary>
     <div id="onsenContent"></div>
+    </details>
+  </section>
+
+  <section class="card home-info" id="tips-section">
+    <details class="home-info-details"><summary><h2><span class="n">💡</span> 全程實用小提醒</h2></summary>
+    <ul class="tips-list" id="tipsList"></ul>
+    </details>
+  </section>
+
+  <section class="card home-info" id="disclaimer-section">
+    <details class="home-info-details"><summary><h2><span class="n">⚠️</span> 免責聲明</h2></summary>
+    <div class="disclaimer-box" id="disclaimer-text"></div>
+    </details>
+  </section>
   </section>
 
   <section class="card app-view" data-view="schedule" id="itinerary-section">
@@ -447,16 +474,6 @@
     <div id="map"></div>
   </section>
 
-  <section class="card app-view" data-view="more" id="tips-section">
-    <h2><span class="n">💡</span> 全程實用小提醒</h2>
-    <ul class="tips-list" id="tipsList"></ul>
-  </section>
-
-  <section class="card app-view" data-view="more" id="disclaimer-section">
-    <h2><span class="n">⚠️</span> 免責聲明</h2>
-    <div class="disclaimer-box" id="disclaimer-text"></div>
-  </section>
-
   <footer>
     <div>2026-2027 東京＆野澤溫泉跨年滑雪之旅 · App 版</div>
     <div class="last-modified">*最後修改日期:<time id="lastModified"></time></div>
@@ -466,14 +483,13 @@
 <nav class="bottom-nav" aria-label="主要導覽">
   <button class="nav-btn active" type="button" data-view-target="home"><span class="nav-icon">⌂</span><span>首頁</span></button>
   <button class="nav-btn" type="button" data-view-target="schedule"><span class="nav-icon">▦</span><span>行程</span></button>
-  <button class="nav-btn" type="button" data-view-target="more"><span class="nav-icon">•••</span><span>更多</span></button>
 </nav>
 
 <script id="trip-data" type="application/json">
 {
   "title": "東京＆野澤溫泉 10 天 9 夜跨年滑雪之旅",
   "startDate": "2026-12-26",
-  "lastModified": "2026-12-07",
+  "lastModified": "2026-12-08",
   "colorScheme": "雪夜冰藍．跨年金",
   "coverPhoto": "https://upload.wikimedia.org/wikipedia/commons/6/66/Kenashi-yama_Mountain_observed_from_Nozawa-onsen_in_winter.jpg",
   "coverTitle": "東京 × 野澤溫泉",
@@ -527,7 +543,7 @@
   "disclaimer": "本頁全部資訊（天氣、航班、住宿、餐廳、景點、門票、價格、營業時間、評分、活動等）均為 AI 依公開資料整理的參考建議，可能不準確或已過時，不保證與即時情況一致；請務必在官方管道／訂票訂房／地圖等 App 上核實後再做決定或前往。",
   "tips": [
     "江之島慢遊｜車站與島口之間搭計程車，島內以短距離移動與休息為主；Escar 僅供上行，下山仍有階梯，無法確認短距離返程時就不安排上山。",
-    "滑雪與雙軌準備｜本次滑雪集中於 12/28 下午、12/29 全日與 12/31（含大晦日夜滑機會），12/30 改赴野猿公苑、1/1 改赴長野善光寺；Sports Thanx 長坂店兩筆單板套組已預約，詳見更多；雪票另依實際滑雪天數安排。",
+    "滑雪與雙軌準備｜本次滑雪集中於 12/28 下午、12/29 全日與 12/31（含大晦日夜滑機會），12/30 改赴野猿公苑、1/1 改赴長野善光寺；Sports Thanx 長坂店兩筆單板套組已預約，詳見行前須知；雪票另依實際滑雪天數安排。",
     "孕婦旅途安全｜懷孕約 5 個月同行者請穿高筒防滑雪靴並備妥簡易冰爪；野猿公苑與溫泉街雪道不趕路、視狀況局部搭計程車減少吹風候車。野澤外湯水溫極高（多為 42–48°C）且地面濕滑，孕婦不建議浸泡高溫公共外湯。防滑裝備與替代行程不是安全保證，孕期及個人健康風險請諮詢合格醫療專業人員。",
     "村內晚餐｜12/29 和牛亭 17:30 已預約；其他晚餐仍須確認訂位及店家營業日，尤其 12/31～1/1 要再次核對訂位頁或營業公告。",
     "外湯禮儀｜野澤溫泉外湯由當地居民自主管理；入湯請投香油錢、保持安靜，並遵守現場清潔與使用規則。",
@@ -716,7 +732,7 @@
         { "label": "滑雪組（取件後約 13:40–16:00）", "summary": "13:00 到 Sports Thanx 長坂店領取已預約單板套組，完成試穿後搭纜車前往上之平與 Paradise 寬緩雪道，15:30 起收尾下山。" },
         { "label": "孕婦／慢遊組（12:30–16:00）", "summary": "村內住宿休息整理 → 大湯通溫泉街散步、烘焙坊與咖啡廳午茶；或買長坂 Gondola 觀光來回票上山，依實際開放與步行條件決定是否會合。" },
         { "label": "村內咖啡候選：78咖啡（なっぱカフェ）", "summary": "12/28、12/29 或 12/31 村內慢遊時擇一安排；這是なっぱカフェ，不是七良兵衛珈琲。依當日營業與體力決定是否前往，不另加固定必到時段。" },
-        { "label": "餐飲替代候選：Akebitei／Juntos／Genki Burger", "summary": "Akebitei 御好燒、Juntos 墨西哥料理與 Genki Burger 可作不同口味的用餐候選。Juntos、Genki Burger 於 2026/10/30 Google 地圖標示暫時關閉，保留可能冬季營業的選項；全部須先確認雪季營業與座位，並非已訂位。" },
+        { "label": "餐飲候選：Akebitei／Juntos／Genki Burger", "summary": "Akebitei 御好燒為 12/30 晚餐候選；Juntos 墨西哥料理與 Genki Burger 可作其他用餐候選。Juntos、Genki Burger 於 2026/10/30 Google 地圖標示暫時關閉，保留可能冬季營業的選項；全部須先確認雪季營業與座位，並非已訂位。" },
         { "label": "自由活動候選：Libushi", "summary": "有意前往酒吧的同行者可另行選擇，與當晚泡湯二選一，不要求全員參加；飲酒後不泡湯、不滑雪，營業時間須再確認。" }
       ],
       "slots": [
@@ -727,7 +743,7 @@
         { "period": "morning", "name": "飯山站 → 野澤溫泉（巴士／計程車）", "time": "10:28–11:05", "lat": 36.851058, "lng": 138.365325, "locationNote": "地圖為飯山站轉乘點，並非巴士終點或住宿。", "locationSource": "https://en.nozawaski.com/access/coming-train-bus/", "reviewSummary": "飯山站轉巴士入村，班次須核對，趕不上可改搭計程車。", "review": "出站後至飯山站千曲川口 4 號乘車處，參考冬季 Nozawa Onsen Liner 10:43 出發、11:05 抵野澤溫泉中央巴士站；與預計列車僅間隔 15 分鐘，須先核對 12/28 班次。若列車誤點、巴士客滿或趕不上，改搭計程車；地圖為飯山站轉乘點。", "transport": { "mode": "Nozawa Onsen Liner／計程車", "fare": "依當日票價或跳錶", "duration": "巴士約 22 分鐘，候車與路況另計" }, "needsBooking": false, "leadDays": 0, "actionLink": { "label": "官方巴士時刻", "url": "https://nozawaonsen.info/en/nozawa-onsen-liner/" } },
         { "period": "morning", "kind": "lodging", "showOnMap": false, "name": "野澤溫泉村內住宿寄放行李／辦理入住資料", "time": "11:05–12:15", "reviewSummary": "依私人憑證前往住宿寄放行李，延誤時調整午餐並聯絡租借店。", "review": "抵達村內後依私人訂房憑證前往住宿、確認入口及寄放行李；若客房尚未整理完成，下午活動後再領房。此時段含站點至住宿移動；若接駁延誤，縮短午餐或請住宿協助安排寄放，並聯絡租借店。", "needsBooking": false, "leadDays": 0 },
         { "period": "noon", "kind": "restaurant", "showOnMap": false, "name": "午餐：長坂周邊彈性用餐", "time": "12:15–12:50", "lat": 36.922678, "lng": 138.442312, "reviewSummary": "在長坂周邊簡單用餐，保留 13:00 領雪具的時間。", "review": "視入村與寄放行李時間選擇簡單午餐或外帶，預留前往 Sports Thanx 長坂店的時間；若延誤以 13:00 預約為優先。", "needsBooking": false, "leadDays": 0 },
-        { "period": "noon", "name": "Sports Thanx 長坂店領取已預約雪具", "time": "13:00–13:40", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "13:00 領取已預約雪具並試穿，歸還期限須向店家確認。", "review": "13:00 到店領取已預約 Standard 單板套組，預留試穿與調整時間；租期 1.5 天，請確認 12/29 歸還截止時間。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。雪票另行購買，訂單詳見更多的行前須知。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "Sports Thanx 官方店舖資訊", "url": "https://sportsthanx.com/" } },
+        { "period": "noon", "name": "Sports Thanx 長坂店領取已預約雪具", "time": "13:00–13:40", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "13:00 領取已預約雪具並試穿，歸還期限須向店家確認。", "review": "13:00 到店領取已預約 Standard 單板套組，預留試穿與調整時間；租期 1.5 天，請確認 12/29 歸還截止時間。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。雪票另行購買，訂單詳見首頁的行前須知。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "Sports Thanx 官方店舖資訊", "url": "https://sportsthanx.com/" } },
         { "period": "noon", "name": "Day 3｜日影・上之平半日滑 ／ 孕婦溫泉街與 Gondola 慢遊", "time": "13:40–16:00", "lat": 36.922678, "lng": 138.442312, "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Nozawa_Onsen_01.jpg/1280px-Nozawa_Onsen_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "photoCredit": "野澤雪場與村落參考圖 / Hideyuki KAMON / CC BY-SA 2.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Onsen_01.jpg", "reviewSummary": "滑雪組午後上山，慢遊組可在村內休息或視情況會合。", "review": "【雙軌行程】滑雪組：13:00 領雪具並試穿後，約 13:40 再利用纜車前往上之平與 Paradise 的寬緩雪道熟悉裝備，15:30 起收尾下山。孕婦／慢遊組可自 12:30 起於村內住宿休息或逛大湯通商店街、咖啡館保暖小憩，亦可依當日開放與個人狀況考慮搭長坂 Gondola 上山會合；咖啡候選見本日提醒與攻略。", "seasonal": "抵達日雙軌安排；依纜車與雪道開放狀況調整", "needsBooking": false, "leadDays": 0 },
         { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐候選：Gochisou Pizza（冬季營業待確認）", "time": "19:00–20:30", "lat": 36.9245084, "lng": 138.4459862, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/10/Screen-Shot-2023-10-03-at-11.50.30-AM.png", "reviewSummary": "Gochisou Pizza 為未訂位候選，冬季營業須確認並準備備案。", "review": "保留披薩晚餐候選與原用餐時段。2026/10/30 Google 地圖標示暫時關閉，可能冬季才營業但未確認，並非已訂位；用下方連結查看訂位狀態，若未開放則直接聯絡店家。未確認前準備其他已確認營業的用餐選項。", "openingHours": "冬季與跨年營業待店家確認；不保證恢復營業", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "查看訂位狀態", "url": "https://www.tablecheck.com/en/gochisoupizzabar/reserve" } },
         { "period": "evening", "onsenId": "oyu", "name": "外湯巡禮：大湯", "time": "20:45–21:45", "lat": 36.9232, "lng": 138.44829, "locationNote": "OpenStreetMap 大湯具名點位；僅供概略定位，入口與雪路依現場確認。", "locationSource": "https://www.openstreetmap.org/node/1074587418", "reviewSummary": "晚餐後視狀況巡大湯，孕婦不建議浸泡高溫外湯。", "review": "披薩晚餐後先休息，再前往經典木造湯屋；孕婦不建議浸泡高溫外湯，可欣賞木造湯屋外觀或回房溫水淋浴休息。", "needsBooking": false, "leadDays": 0 },
@@ -778,7 +794,7 @@
         { "period": "noon", "kind": "restaurant", "showOnMap": true, "name": "午餐：猿座咖啡（Enza Cafe）暖身休息", "time": "12:45–14:00", "lat": 36.7332, "lng": 138.4498, "reviewSummary": "在步道入口旁的猿座咖啡午餐與暖身休息。", "review": "位於野猿公苑步道入口旁，室內暖氣充足且設有無障礙洗手間；享用雞白湯拉麵、咖哩、烤蘋果派與熱飲，讓孕婦與同行者充分休息暖身。", "needsBooking": false, "leadDays": 0 },
         { "period": "noon", "name": "JR 飯山站（回程轉乘）", "time": "回程轉乘，依當日班次", "lat": 36.851058, "lng": 138.365325, "reviewSummary": "回程在飯山站轉乘往野澤，路線與班次須先確認。", "review": "回程主要轉乘點，安排在既有 14:15–16:15 交通預留內；由上林溫泉／湯田中方向返回後，轉乘前往野澤溫泉。實際路線、銜接與站牌須核對冬季時刻表及現場公告，不代表已確認班次；住宿終點仍不公開定位。", "needsBooking": false, "leadDays": 0 },
         { "period": "noon", "kind": "lodging", "showOnMap": false, "name": "上林溫泉／湯田中 → 返回野澤溫泉午休", "time": "14:15–16:15", "reviewSummary": "視路況經飯山返回野澤住宿午休，或彈性順遊溫泉街。", "review": "午後可視路況順遊澀溫泉街或直接搭巴士／計程車經飯山返回野澤溫泉村內住宿，休息直到晚餐；實際住宿終點不公開。", "transport": { "mode": "巴士／局部計程車", "fare": "依當日路線", "duration": "預留約 90–120 分鐘" }, "needsBooking": false, "leadDays": 0 },
-        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐候選：Wagyutei 或村內彈性用餐（待確認）", "time": "18:30–20:30（暫定）", "lat": 36.922300, "lng": 138.445300, "reviewSummary": "12/30 晚餐尚未確認，和牛亭僅為候選且不含在前一日預約內。", "review": "原訂行程的和牛亭僅保留為候選；12/29 的預約不適用於 12/30。本日晚餐尚未確認，可另選村內營業的餐廳並確認座位。", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "和牛亭官方資訊", "url": "https://en.nozawaski.com/shop_restaurant/2241/" } },
+        { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐候選：Akebitei 御好燒（待確認）", "time": "18:30–20:30（暫定）", "lat": 36.922678, "lng": 138.442312, "locationNote": "座標僅為野澤溫泉周邊概略位置，非店舖位置；請另行確認店家地址。", "reviewSummary": "Akebitei 為晚餐候選，營業與座位均待確認。", "review": "改以 Akebitei 御好燒為晚餐候選，避免與前一日的和牛亭重複；尚未訂位，請先確認 12/30 的營業時間、位置與座位。若無法用餐，另選已確認營業的村內餐廳。", "needsBooking": true, "leadDays": 21 },
         { "period": "evening", "onsenId": "shinyu", "name": "外湯巡禮：真湯（可跳過）", "time": "20:45–21:30", "lat": 36.92524, "lng": 138.44637, "locationNote": "OpenStreetMap 真湯具名點位，位於村北側公園入口一帶；僅供概略定位，入口依現場確認。", "locationSource": "https://www.openstreetmap.org/node/4224990574", "reviewSummary": "晚餐後可視體力短訪真湯，水溫偏高且孕婦不入浴。", "review": "晚餐後先休息，再視體力前往真湯；一般參考 22:00 關閉，水溫偏高（約 48°C），孕婦不入浴，晚餐延誤或太累就取消。", "needsBooking": false, "leadDays": 0 },
         { "period": "stay", "kind": "lodging", "showOnMap": false, "name": "今晚住宿：野澤溫泉村內住宿（長坂／溫泉街周邊）", "time": "21:45 後", "review": "晚餐與巡湯後返回村內住宿休息；實際位置請查看私人訂房憑證。", "needsBooking": false, "leadDays": 0 }
       ]
@@ -791,7 +807,7 @@
         { "label": "晚間備案：取消夜滑 ＆ 滝湯巡禮／民宿休息", "summary": "若當晚風雪過大或體力疲勞，16:30 前全數歸還雪具；晚餐後回民宿休息，或由不滑雪疲勞的同行者視坡道狀況短訪滝湯。" }
       ],
       "slots": [
-        { "period": "morning", "name": "Sports Thanx 長坂店領取已預約雪具", "time": "08:15–09:00", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "08:15 領取第二筆已預約雪具，先確認歸還與夜滑安排。", "review": "08:15 到店領取第二筆已預約 Standard 單板套組，預留試穿與調整時間；租期 1 天，請先確認歸還期限與夜滑後歸還方式。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。訂單詳見更多的行前須知。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "Sports Thanx 官方店舖資訊", "url": "https://sportsthanx.com/" } },
+        { "period": "morning", "name": "Sports Thanx 長坂店領取已預約雪具", "time": "08:15–09:00", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "08:15 領取第二筆已預約雪具，先確認歸還與夜滑安排。", "review": "08:15 到店領取第二筆已預約 Standard 單板套組，預留試穿與調整時間；租期 1 天，請先確認歸還期限與夜滑後歸還方式。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。訂單詳見首頁的行前須知。", "needsBooking": false, "leadDays": 0, "actionLink": { "label": "Sports Thanx 官方店舖資訊", "url": "https://sportsthanx.com/" } },
         { "period": "morning", "name": "Day 6｜Skyline・上之平收尾滑 ／ 孕婦村內慢遊與午休", "time": "09:00–15:30", "lat": 36.922678, "lng": 138.442312, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Nozawa_Ski.jpg?width=640", "photoCredit": "野澤雪道與遠山參考圖 / E-190 / CC BY-SA 3.0（顯示裁切）", "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Nozawa_Ski.jpg", "reviewSummary": "滑雪組白天巡航，慢遊組在村內休息與採買。", "review": "【雙軌行程】滑雪組進行最後一日白天巡航（Skyline、上之平與日影寬緩雪道，避開 Challenge 39° 等高難度區）。孕婦／慢遊組於民宿休息、大湯通採買年越蕎麥與伴手禮，保留跨年夜體力。", "needsBooking": false, "leadDays": 0 },
         { "period": "noon", "name": "Sports Thanx 長坂店歸還雪具（或確認夜滑歸還時段）", "time": "15:30–16:30", "lat": 36.920895, "lng": 138.444962, "locationNote": "地圖為長坂纜車站周邊概略位置，非已核實店舖入口；店家位於長坂纜車站正面，請依店家指示前往。", "locationSource": "https://sportsthanx.com/", "reviewSummary": "依確認期限歸還雪具，夜滑後歸還須事先取得店家同意。", "review": "明日（1/1）前往長野善光寺不滑雪；不夜滑時，依店家確認的期限於 Sports Thanx 長坂店歸還第二筆租具。若要參加今晚大晦日夜滑，請事先確認能否夜滑後或隔日歸還；不可行則依約準時歸還，夜滑另行安排或取消。地圖為長坂纜車站周邊概略位置，非店舖入口；店家在纜車站正面。", "needsBooking": false, "leadDays": 0 },
         { "period": "evening", "kind": "restaurant", "showOnMap": false, "name": "晚餐：Pots Bar and Kitchen", "time": "17:30–19:30", "lat": 36.921400, "lng": 138.444100, "photo": "https://www.nozawaholidays.com/wp-content/uploads/2023/12/Screen-Shot-2023-12-16-at-13.34.53.png", "reviewSummary": "提早安排韓式晚餐，若大晦日休業則改其他選項。", "review": "野澤計程車站後方的韓式居酒屋，主打火鍋、涮涮鍋與韓式炸雞；提早用餐以便銜接晚間夜滑與跨年活動。大晦日若未營業，改用 Kongo 美食廣場或外帶年越蕎麥。", "openingHours": "18:00–23:00；12/31 營業與座位請優先確認", "needsBooking": true, "leadDays": 21, "actionLink": { "label": "查看訂位狀態", "url": "https://www.tablecheck.com/en/potsbar-kitchen/reserve" } },
@@ -1258,18 +1274,10 @@ function reminderBadgeHTML(leadDays) {
     var onsen = trip.onsenGuide;
     document.getElementById('onsen-section').hidden = !onsen;
     if (onsen) {
-      var onsenPlan = trip.days.map(function (day, dayIndex) {
-        return (day.slots || []).filter(function (slot) { return slot.onsenId && onsenBathById(slot.onsenId); }).map(function (slot) {
-          var bath = onsenBathById(slot.onsenId);
-          return '<li><button class="tax-refund-link" type="button" data-open-view="schedule" data-select-day="day' + (dayIndex + 1) + '">'
-            + shortDate(day.date) + ' · Day ' + (dayIndex + 1) + ' · ' + escapeHTML(bath.name) + '</button>'
-            + '<div class="summary-note">' + escapeHTML(slot.time) + ' · ' + escapeHTML(bath.purpose || bath.visitPriority) + '</div></li>';
-        }).join('');
-      }).join('');
       document.getElementById('onsenContent').innerHTML = '<p class="tax-refund-summary">' + escapeHTML(onsen.summary) + '</p>'
         + '<p class="transport-note transport-warning">' + escapeHTML(onsen.safetyNote) + '</p>'
         + '<p class="summary-note">' + escapeHTML(onsen.provenanceNote) + '</p>'
-        + '<p class="summary-note">' + escapeHTML(onsen.planningNote) + '</p><ol class="onsen-plan">' + onsenPlan + '</ol>'
+        + '<p class="summary-note">' + escapeHTML(onsen.planningNote) + '</p><button class="tax-refund-link" type="button" data-open-view="schedule" data-select-day="day3">查看每日巡湯行程 →</button>'
         + '<details class="tax-refund-details"><summary>13 湯水溫與替換選項</summary><div class="onsen-list">'
         + '<table class="onsen-table" aria-label="13 湯約略水溫與替換參考"><colgroup><col class="bath-column"><col class="temperature-column"><col class="selection-column"></colgroup>'
         + '<thead><tr><th scope="col">浴場</th><th scope="col">約略水溫</th><th scope="col">選擇／替換</th></tr></thead><tbody>'
@@ -1298,7 +1306,6 @@ function reminderBadgeHTML(leadDays) {
     document.getElementById('vjw-section').hidden = !vjw;
     if (vjw) {
       document.getElementById('vjwContent').innerHTML = '<p class="tax-refund-summary">' + escapeHTML(vjw.summary) + '</p>'
-        + (outboundFlight ? '<p class="summary-note">去程參考：' + escapeHTML(flightSummary(outboundFlight)) + '；欄位依機票與官方畫面核對。</p>' : '')
         + (vjw.sections || []).map(function (section) {
           return '<details class="tax-refund-details"><summary>' + escapeHTML(section.title) + '</summary><ul class="vjw-checklist">'
             + (section.items || []).map(function (item) {
@@ -1484,10 +1491,10 @@ function reminderBadgeHTML(leadDays) {
       });
     }
     if (trip.visitJapanWeb && di === 0) {
-      notesHtml += '<button class="tax-refund-link" type="button" data-open-view="more" data-scroll-target="vjw-section">查看更多：Visit Japan Web 填寫與 QR 清單 →</button>';
+      notesHtml += '<button class="tax-refund-link" type="button" data-open-view="home" data-scroll-target="vjw-section">查看 Visit Japan Web 填寫與 QR 清單 →</button>';
     }
     if (trip.taxRefund && day.date === trip.taxRefund.departureDate) {
-      notesHtml += '<button class="tax-refund-link" type="button" data-open-view="more" data-scroll-target="tax-refund-section">查看更多：退稅新制與打包注意事項 →</button>';
+      notesHtml += '<button class="tax-refund-link" type="button" data-open-view="home" data-scroll-target="tax-refund-section">查看退稅新制與打包注意事項 →</button>';
     }
     [{ guide: day.transportGuide, icon: '🚃', tag: '交通攻略' }, { guide: day.ticketGuide, icon: '🎟️', tag: '購票攻略' }].forEach(function (section) {
       if (!section.guide) return;
@@ -1544,7 +1551,7 @@ function reminderBadgeHTML(leadDays) {
           + (onsenBath.openingHours ? '<p class="summary-note">官方參考時段：' + escapeHTML(onsenBath.openingHours) + '</p>' : '')
           + (s.locationNote ? '<p class="summary-note">定位參考：' + escapeHTML(s.locationNote) + '</p>' : '')
           + (mapExcluded ? '<p class="summary-note">浴場座標待核實，未加入互動地圖；請先核對官方外湯地圖。</p>' : '')
-          + '</div><button class="tax-refund-link" type="button" data-open-view="more" data-scroll-target="onsen-section">查看 13 湯水溫與替換選項 →</button>';
+          + '</div><button class="tax-refund-link" type="button" data-open-view="home" data-scroll-target="onsen-section">查看 13 湯水溫與替換選項 →</button>';
         onsenDetailsText = '浴池水溫約略參考：' + (onsenBath.temperatureObserved || '待核實')
           + (onsenBath.temperatureNote || '原始量測資料待核實。')
           + (onsenBath.safetyNote || '') + (onsenBath.availabilityNote || '')
@@ -1757,6 +1764,8 @@ function reminderBadgeHTML(leadDays) {
   function scrollToMoreSection(targetId) {
     var targetSection = document.getElementById(targetId);
     if (!targetSection || targetSection.hidden) return;
+    var details = targetSection.querySelector('.home-info-details');
+    if (details) details.open = true;
     setActiveMoreChip(targetId);
     document.body.classList.add('header-hidden');
     var navHeight = moreQuickNavEl ? moreQuickNavEl.getBoundingClientRect().height : 0;
@@ -1769,6 +1778,25 @@ function reminderBadgeHTML(leadDays) {
     if (!btn) return;
     scrollToMoreSection(btn.dataset.moreTarget);
   });
+  var homeInfoToggle = document.getElementById('toggleHomeInfo');
+  function homeInfoDetails() {
+    return Array.from(document.querySelectorAll('#home-view .home-info:not([hidden]) details'));
+  }
+  function updateHomeInfoToggle() {
+    var details = homeInfoDetails();
+    var allOpen = details.length > 0 && details.every(function (item) { return item.open; });
+    homeInfoToggle.textContent = allOpen ? '一鍵收合全部' : '一鍵展開全部';
+    homeInfoToggle.setAttribute('aria-expanded', String(allOpen));
+  }
+  homeInfoToggle.addEventListener('click', function () {
+    var details = homeInfoDetails();
+    var open = !details.every(function (item) { return item.open; });
+    details.forEach(function (item) { item.open = open; });
+    updateHomeInfoToggle();
+  });
+  document.getElementById('home-view').addEventListener('toggle', function (event) {
+    if (event.target.closest('.home-info')) updateHomeInfoToggle();
+  }, true);
 
   function currentTripState(today) {
     today = today || tripClock(new Date()).date;
@@ -1865,12 +1893,10 @@ function reminderBadgeHTML(leadDays) {
     renderHomeNext(state);
 
     var stay = slots.filter(function (slot) { return slot.period === 'stay'; })[0];
-    var today = tripClock(new Date()).date;
-    var firstReminder = reminders.find(function (reminder) { return reminder.deadline >= today; }) || reminders[reminders.length - 1];
     var targetDayId = 'day' + (state.dayIndex + 1);
     document.getElementById('homeSummary').innerHTML = [
       '<article class="card summary-card" id="weatherCard"><div class="summary-label">目前天氣</div><div class="summary-value">載入中…</div></article>',
-      '<article class="card summary-card summary-card-action" role="button" tabindex="0" data-open-view="more" data-scroll-target="checklist-section"><div class="summary-label">重要提醒<span aria-hidden="true">›</span></div><div class="summary-value">' + escapeHTML(firstReminder ? firstReminder.item : '目前沒有提醒') + '</div><div class="summary-note">' + (firstReminder ? firstReminder.deadline + ' 前' : '') + '</div></article>',
+      '<article class="card summary-card summary-card-action" role="button" tabindex="0" data-open-view="home" data-scroll-target="checklist-section"><div class="summary-label">重要提醒<span aria-hidden="true">›</span></div><div class="summary-value">查看提醒</div></article>',
       '<article class="card summary-card summary-card-action" role="button" tabindex="0" data-open-view="schedule" data-select-day="' + targetDayId + '"' + (stay ? ' data-scroll-slot="stay"' : '') + '><div class="summary-label">今晚住宿<span aria-hidden="true">›</span></div><div class="summary-value">' + escapeHTML(stay ? stay.name.replace('今晚住宿：', '') : '依旅程安排') + '</div></article>',
       '<article class="card summary-card summary-card-action" role="button" tabindex="0" data-open-view="schedule" data-select-day="' + targetDayId + '"><div class="summary-label">今日站點<span aria-hidden="true">›</span></div><div class="summary-value">' + timelineSlots.length + ' 個行程</div><div class="summary-note">地圖與時間軸同步</div></article>'
     ].join('');
@@ -1880,14 +1906,9 @@ function reminderBadgeHTML(leadDays) {
     }).join('');
   }
 
-  var moreRendered = false;
   function switchView(view, day) {
     if (activeView !== view) closeSmartSearch();
     if (view === 'home') refreshHomeClock();
-    if (view === 'more' && !moreRendered) {
-      renderMore();
-      moreRendered = true;
-    }
     document.body.classList.remove('nav-hidden');
     document.body.classList.remove('header-hidden');
     document.body.classList.toggle('home-active', view === 'home');
@@ -1933,10 +1954,6 @@ function reminderBadgeHTML(leadDays) {
   }
   function buildSmartSearchIndex() {
     if (smartSearchIndex) return smartSearchIndex;
-    if (!moreRendered) {
-      renderMore();
-      moreRendered = true;
-    }
     smartSearchIndex = [];
     trip.days.forEach(function (day, dayIndex) {
       (day.slots || []).forEach(function (slot, slotIndex) {
@@ -1960,13 +1977,13 @@ function reminderBadgeHTML(leadDays) {
         content: searchText(flight)
       });
     });
-    document.querySelectorAll('section.app-view[data-view="more"]').forEach(function (section) {
+    document.querySelectorAll('#home-view section.home-info').forEach(function (section) {
       var heading = section.querySelector('h2');
       smartSearchIndex.push({
-        view: 'more',
+        view: 'home',
         targetId: section.id,
         title: heading ? heading.textContent.trim() : section.id,
-        context: '更多資訊',
+        context: '首頁旅行資訊',
         content: section.textContent
       });
     });
@@ -2041,13 +2058,11 @@ function reminderBadgeHTML(leadDays) {
         window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
         lastScrollY = window.scrollY;
       }
-    } else if (item.view === 'more') {
-      switchView('more');
-      scrollToMoreSection(item.targetId);
     } else {
       switchView('home');
       var target = document.getElementById(item.targetId);
-      if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      if (target && target.classList.contains('home-info')) scrollToMoreSection(item.targetId);
+      else if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
     }
   }
   smartSearchToggle.addEventListener('click', function () {
@@ -2124,7 +2139,7 @@ function reminderBadgeHTML(leadDays) {
   function handleOpenViewTrigger(trigger) {
     switchView(trigger.dataset.openView, trigger.dataset.selectDay);
     if (trigger.dataset.scrollTarget) {
-      if (trigger.dataset.openView === 'more') {
+      if (trigger.dataset.openView === 'home') {
         scrollToMoreSection(trigger.dataset.scrollTarget);
       } else {
         var targetEl = document.getElementById(trigger.dataset.scrollTarget);
@@ -2204,6 +2219,7 @@ function reminderBadgeHTML(leadDays) {
   });
 
   renderAppHeader();
+  renderMore();
   window.setInterval(function () {
     if (!document.hidden) refreshHomeClock();
   }, 60000);
