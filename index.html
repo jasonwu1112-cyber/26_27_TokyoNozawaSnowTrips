@@ -1784,17 +1784,25 @@ function reminderBadgeHTML(leadDays) {
       + (mapExcluded ? '<p class="summary-note">浴場座標待核實，未加入互動地圖；請先核對官方外湯地圖。</p>' : '')
       + '</div><button class="tax-refund-link" type="button" data-open-view="home" data-scroll-target="onsen-section">查看 13 湯水溫與替換選項 →</button>';
   }
-  // 攻略內的完整時段：全文、標籤、連結與照片都不遺失。
+  // 攻略內的時段：其餘時段完整呈現；關鍵時段已在上方時間軸，
+  // 此處只補時間軸沒有的全文、標籤與外湯資訊，不重複時間／地圖鈕／連結。
   function guideSlotHTML(di, s, si, photoShownInTimeline) {
+    var key = isKeySlot(di, si);
     var html = '<div class="guide-slot" data-search-slot-index="' + si + '">';
-    html += '<div class="guide-slot-head"><span class="guide-slot-time">' + escapeHTML(s.time || '') + '</span>'
-      + '<span class="guide-slot-name">' + escapeHTML(s.name) + '</span>'
-      + (isKeySlot(di, si) ? '<span class="guide-key-mark">● 關鍵時段</span>' : '')
-      + slotMapButtonHTML(s) + slotBadgesHTML(s) + '</div>';
+    if (key) {
+      html += '<div class="guide-slot-head"><span class="guide-key-mark">●</span>'
+        + '<span class="guide-slot-name">' + escapeHTML(s.name) + '</span>'
+        + '<span class="guide-key-mark">補充詳情</span></div>';
+    } else {
+      html += '<div class="guide-slot-head"><span class="guide-slot-time">' + escapeHTML(s.time || '') + '</span>'
+        + '<span class="guide-slot-name">' + escapeHTML(s.name) + '</span>'
+        + slotMapButtonHTML(s) + slotBadgesHTML(s) + '</div>';
+    }
     if (!photoShownInTimeline) html += slotPhotoHTML(s);
-    if (s.review) {
+    // 關鍵時段時間軸已顯示摘要與評分，攻略只在全文不同時補上全文。
+    if (s.review && (!key || s.review !== (s.reviewSummary || ''))) {
       html += '<p class="guide-slot-review">' + escapeHTML(s.review)
-        + (s.rating ? '　★ ' + escapeHTML(s.rating) : '') + '</p>';
+        + (!key && s.rating ? '　★ ' + escapeHTML(s.rating) : '') + '</p>';
     }
     html += slotOnsenHTML(s);
     if (s.locationNote && !s.onsenId) {
@@ -1803,7 +1811,7 @@ function reminderBadgeHTML(leadDays) {
     if (s.kind === 'lodging') {
       html += '<p class="summary-note">住宿隱私：僅顯示周邊區域，不提供住宿點位或導航；入住資訊請查看私人訂房憑證。</p>';
     }
-    html += slotLinksHTML(s);
+    if (!key) html += slotLinksHTML(s);
     html += slotTagsHTML(s);
     return html + '</div>';
   }
@@ -1858,7 +1866,7 @@ function reminderBadgeHTML(leadDays) {
       html += '</div>';
     });
     if (di === trip.days.length - 1) html += renderFlightSlot(returnFlight);
-    // 本日攻略：提醒、交通／購票攻略、分組備案與完整時段細節
+    // 本日攻略：提醒、交通／購票攻略、分組備案、其餘時段與關鍵補充
     var notesHtml = '';
     var noteLabels = [];
     if (day.tips && day.tips.length) {
@@ -1911,24 +1919,25 @@ function reminderBadgeHTML(leadDays) {
           + '<div class="dishes">' + (d.dishes || []).map(function (dd) { return escapeHTML(dd.name) + ' ' + escapeHTML(dd.price); }).join('　·　') + '</div></div>';
       });
     }
-    var guideSlots = daySlots.filter(function (slot) { return slot.period !== 'stay'; });
-    noteLabels.push('完整時段 ' + guideSlots.length + ' 項');
-    notesHtml += '<h3 class="day-guide-heading">完整時段細節</h3>'
-      + '<p class="summary-note">早餐、移動、盥洗、休息與備選說明整合於此；● 為上方時間軸的關鍵時段。</p>';
+    var restSlots = daySlots.filter(function (slot, si) {
+      return slot.period !== 'stay' && !isKeySlot(di, si);
+    });
+    noteLabels.push('其餘時段 ' + restSlots.length + ' 項');
+    notesHtml += '<h3 class="day-guide-heading">其餘時段與關鍵補充</h3>'
+      + '<p class="summary-note">早餐、移動、盥洗、休息與備選時段整合於此；● 為上方時間軸關鍵時段的補充詳情，不重複時間與地圖連結。</p>';
     daySlots.forEach(function (s, si) {
       if (s.period === 'stay') return;
       notesHtml += guideSlotHTML(di, s, si, !!timelinePhotoIndexes[si]);
     });
     staySlots.forEach(function (s) {
       lodging = lodgingForDate(day.date);
-      var lodgingName = lodging ? lodging.option.name : s.name.replace('今晚住宿：', '');
+      // 住宿名稱、時間與區域已在上方時間軸，此處只補等級、理由與隱私說明。
       notesHtml += '<div class="guide-slot"><div class="guide-slot-head">'
-        + '<span class="guide-slot-time">' + escapeHTML(s.time) + '</span>'
-        + '<span class="guide-slot-name">🏨 今晚住宿：' + escapeHTML(lodgingName) + '</span></div>';
+        + '<span class="guide-slot-name">🏨 住宿補充</span></div>';
       if (lodging) {
         var pending = lodging.option.tier.indexOf('待') >= 0 ? ' pending' : '';
         notesHtml += '<p class="guide-slot-review"><span class="pill' + pending + '">'
-          + escapeHTML(lodging.option.tier) + '</span> ' + escapeHTML(lodging.area) + '</p>'
+          + escapeHTML(lodging.option.tier) + '</span></p>'
           + '<p class="guide-slot-review">' + escapeHTML(lodging.reason) + '</p>'
           + (lodging.option.note ? '<p class="guide-slot-review">' + escapeHTML(lodging.option.note) + '</p>' : '');
       } else if (s.review) {
@@ -1936,7 +1945,7 @@ function reminderBadgeHTML(leadDays) {
       }
       notesHtml += '<p class="summary-note">住宿隱私：僅顯示周邊區域，不提供住宿點位或導航；入住資訊請查看私人訂房憑證。</p></div>';
     });
-    html += '<details class="day-notes-details"><summary><span>💡 本日攻略與完整時段（'
+    html += '<details class="day-notes-details"><summary><span>💡 本日攻略與其餘時段（'
       + escapeHTML(noteLabels.join(' · ')) + '）</span><span class="day-notes-toggle">'
       + '<span class="open-label">展開 ▾</span><span class="close-label">收合 ▴</span></span></summary>'
       + '<div class="day-notes-body">' + notesHtml + '</div></details>';
