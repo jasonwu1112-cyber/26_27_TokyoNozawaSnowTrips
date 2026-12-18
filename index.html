@@ -1511,7 +1511,7 @@ function reminderBadgeHTML(leadDays) {
     if (shoppingItems.length) {
       document.getElementById('shoppingContent').innerHTML = '<div class="shopping-grid">'
         + shoppingItems.map(function (item) {
-          var image = /^assets\/[a-z0-9._-]+$/i.test(item.image || '') ? item.image : '';
+          var image = /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(item.image || '') ? item.image : '';
           return '<article class="shopping-card">'
             + (image ? '<img src="' + escapeHTML(image) + '" alt="' + escapeHTML(item.imageAlt || item.name) + '" loading="lazy">' : '')
             + '<div class="shopping-card-body"><h3>' + escapeHTML(item.name) + '</h3>'
